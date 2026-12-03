@@ -147,6 +147,8 @@ USE_TZ = True
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+PRIVATE_UPLOAD_ROOT = Path(os.getenv('PRIVATE_UPLOAD_ROOT', BASE_DIR / 'private_uploads'))
+MAX_STATEMENT_UPLOAD_BYTES = 10 * 1024 * 1024
 STORAGES = {
     'default': {
         'BACKEND': 'django.core.files.storage.FileSystemStorage',

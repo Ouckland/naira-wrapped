@@ -33,7 +33,7 @@
         </details>
         <a href="#story">The experience</a>
         <a href="#privacy">Your privacy</a>
-        <a class="nav-cta" href="#story">Take a look <span aria-hidden="true">↗</span></a>
+        <a class="nav-cta" href="{% url 'statements:upload' %}">Start with a statement <span aria-hidden="true">↗</span></a>
     </nav>
 </header>
 
@@ -47,7 +47,7 @@
             </h1>
             <p class="hero-intro">Not just totals. The little routines, big detours, and everything your money did in between.</p>
             <div class="hero-actions">
-                <a class="button button-dark" href="#story">Take a look back <span aria-hidden="true">↓</span></a>
+                <a class="button button-dark" href="{% url 'statements:upload' %}">Start with a statement <span aria-hidden="true">↓</span></a>
                 <span class="hero-note">No bank login. No account needed to explore.</span>
             </div>
         </div>

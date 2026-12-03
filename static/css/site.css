@@ -2137,3 +2137,275 @@ body {
         box-shadow: none;
     }
 }
+
+.button-dark {
+    background: var(--ink);
+    color: var(--paper);
+}
+
+.button-outline {
+    min-height: 48px;
+    padding-inline: 16px;
+    border: 1px solid var(--ink);
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    font: 650 13px/1 var(--sans);
+}
+
+.form-page {
+    min-height: calc(100vh - 88px);
+    padding-block: clamp(58px, 8vw, 100px) 90px;
+}
+
+.form-messages {
+    margin-bottom: 24px;
+    padding: 14px 17px;
+    border: 1px solid var(--ink);
+    background: var(--lime);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.form-messages p {
+    margin: 0;
+}
+
+.form-intro {
+    max-width: 700px;
+    margin-bottom: 48px;
+}
+
+.form-intro h1,
+.receipt-panel h1 {
+    margin: 0 0 22px;
+    font-size: clamp(58px, 8vw, 98px);
+    font-weight: 850;
+    letter-spacing: -.09em;
+    line-height: .88;
+}
+
+.form-intro h1 em,
+.upload-next-step h2 em,
+.receipt-panel h1 em {
+    color: var(--tomato);
+    font-family: var(--display);
+    font-weight: 500;
+}
+
+.form-intro > p:last-child {
+    max-width: 510px;
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+.upload-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, .7fr);
+    border: 1px solid var(--ink);
+    background: var(--paper);
+    box-shadow: 8px 8px 0 var(--ink);
+}
+
+.statement-form {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 25px;
+    padding: clamp(22px, 4vw, 45px);
+}
+
+.form-field {
+    width: 100%;
+    display: grid;
+    gap: 9px;
+}
+
+.form-field > label {
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.form-field select,
+.form-field input[type="file"] {
+    width: 100%;
+    min-height: 48px;
+    padding: 11px 12px;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    background: var(--paper);
+    color: var(--ink);
+    font: 13px/1.5 var(--sans);
+}
+
+.file-input-wrap {
+    position: relative;
+    display: grid;
+    gap: 7px;
+}
+
+.file-input-hint {
+    color: var(--ink-soft);
+    font-size: 11px;
+}
+
+.form-privacy-note,
+.receipt-notice {
+    max-width: 510px;
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.field-error,
+.form-errors {
+    margin: 0;
+    color: #a52e26;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.form-errors ul,
+.field-error ul {
+    margin: 0;
+    padding-left: 18px;
+}
+
+.upload-next-step {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: clamp(24px, 4vw, 48px);
+    background: var(--lime);
+}
+
+.next-step-index {
+    margin-bottom: 50px;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .1em;
+}
+
+.upload-next-step h2 {
+    margin: 0 0 16px;
+    font-size: clamp(30px, 4vw, 47px);
+    font-weight: 850;
+    letter-spacing: -.08em;
+    line-height: .96;
+}
+
+.upload-next-step h2 em {
+    color: var(--blue);
+}
+
+.upload-next-step p {
+    max-width: 350px;
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.receipt-panel {
+    max-width: 800px;
+    margin-inline: auto;
+    padding: clamp(26px, 6vw, 62px);
+    border: 1px solid var(--ink);
+    background: var(--paper);
+    box-shadow: 8px 8px 0 var(--ink);
+}
+
+.receipt-panel .eyebrow {
+    margin-bottom: 30px;
+}
+
+.receipt-panel h1 {
+    margin-bottom: 30px;
+    font-size: clamp(52px, 7vw, 80px);
+}
+
+.receipt-file {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 22px;
+    padding: 15px;
+    overflow-wrap: anywhere;
+    border: 1px solid var(--line);
+    background: var(--paper-deep);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.receipt-file span {
+    color: var(--tomato);
+    font-size: 20px;
+}
+
+.receipt-details {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 0 0 24px;
+}
+
+.receipt-details div {
+    padding-top: 11px;
+    border-top: 1px solid var(--line);
+}
+
+.receipt-details dt {
+    margin-bottom: 5px;
+    color: var(--ink-soft);
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+.receipt-details dd {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.receipt-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-top: 26px;
+}
+
+.receipt-actions form {
+    margin: 0;
+}
+
+@media (max-width: 700px) {
+    .upload-panel {
+        grid-template-columns: 1fr;
+    }
+
+    .next-step-index {
+        margin-bottom: 22px;
+    }
+
+    .receipt-details {
+        grid-template-columns: 1fr;
+    }
+
+    .receipt-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .receipt-actions > *,
+    .receipt-actions .button {
+        width: 100%;
+    }
+}

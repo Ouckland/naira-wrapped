@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Upload a statement — Naira Wrapped{% endblock %}
+{% block description %}Privately upload a bank or wallet statement to begin your Naira Wrapped story.{% endblock %}
+
+{% block body %}
+<header class="site-header page-width">
+    <a class="brand" href="{% url 'home' %}" aria-label="Naira Wrapped home">
+        <span class="brand-mark" aria-hidden="true">NW</span>
+        <strong>naira wrapped</strong>
+    </a>
+    <nav class="site-nav" aria-label="Main navigation">
+        <a href="{% url 'home' %}">Back to home</a>
+        <a href="{% url 'home' %}#privacy">Your privacy</a>
+    </nav>
+</header>
+
+<main class="form-page page-width">
+    {% if messages %}
+        <div class="form-messages" role="status">
+            {% for message in messages %}<p>{{ message }}</p>{% endfor %}
+        </div>
+    {% endif %}
+    <section class="form-intro" aria-labelledby="upload-title">
+        <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true">✳</span> Start with a statement <span class="eyebrow-divider">/</span> no account needed</p>
+        <h1 id="upload-title">Bring your<br><em>year along.</em></h1>
+        <p>Choose your bank or wallet and upload an exported statement. We don't need your password, PIN, or one-time code.</p>
+    </section>
+
+    <section class="upload-panel" aria-label="Statement upload form">
+        <form class="statement-form" method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="form-errors" role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <div class="form-field">
+                <label for="{{ form.institution.id_for_label }}">{{ form.institution.label }}</label>
+                {{ form.institution }}
+                {% for error in form.institution.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+            </div>
+
+            <div class="form-field">
+                <label for="{{ form.statement_file.id_for_label }}">{{ form.statement_file.label }}</label>
+                <div class="file-input-wrap">
+                    {{ form.statement_file }}
+                    <span class="file-input-hint">CSV, PDF, or Excel (.xlsx)</span>
+                </div>
+                {% for error in form.statement_file.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+            </div>
+
+            <p class="form-privacy-note">Your file is stored privately and linked to this browser session. You can delete it from the receipt page. Upload limit: {{ max_upload_size_mb }} MB.</p>
+            <button class="button button-dark" type="submit">Upload statement <span aria-hidden="true">↗</span></button>
+        </form>
+
+        <aside class="upload-next-step">
+            <span class="next-step-index">01 / 02</span>
+            <h2>First, the file.<br><em>Then, your story.</em></h2>
+            <p>This first step securely receives your statement. We haven't enabled transaction extraction yet, so no figures or insights are generated from this upload.</p>
+        </aside>
+    </section>
+</main>
+{% endblock %}

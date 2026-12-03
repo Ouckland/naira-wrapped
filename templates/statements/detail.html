@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Statement received — Naira Wrapped{% endblock %}
+{% block description %}Your statement upload has been received and is stored privately.{% endblock %}
+
+{% block body %}
+<header class="site-header page-width">
+    <a class="brand" href="{% url 'home' %}" aria-label="Naira Wrapped home">
+        <span class="brand-mark" aria-hidden="true">NW</span>
+        <strong>naira wrapped</strong>
+    </a>
+    <nav class="site-nav" aria-label="Main navigation">
+        <a href="{% url 'statements:upload' %}">Upload another</a>
+        <a href="{% url 'home' %}">Back to home</a>
+    </nav>
+</header>
+
+<main class="form-page page-width">
+    <section class="receipt-panel" aria-labelledby="receipt-title">
+        <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true">✳</span> File received <span class="eyebrow-divider">/</span> {{ statement.get_institution_display }}</p>
+        <h1 id="receipt-title">Your file is<br><em>in safe hands.</em></h1>
+        <p class="receipt-file"><span aria-hidden="true">▤</span> {{ statement.original_filename }}</p>
+        <dl class="receipt-details">
+            <div><dt>Format</dt><dd>{{ statement.file_format|upper }}</dd></div>
+            <div><dt>Uploaded</dt><dd>{{ statement.uploaded_at|date:"j M Y, H:i" }}</dd></div>
+            <div><dt>Status</dt><dd>{{ statement.get_status_display }}</dd></div>
+        </dl>
+        <p class="receipt-notice">Your statement is stored privately and can only be viewed through this browser session. Transaction extraction isn't available yet, so this upload has not generated financial insights.</p>
+        <div class="receipt-actions">
+            <a class="button button-dark" href="{% url 'statements:upload' %}">Upload another <span aria-hidden="true">↗</span></a>
+            <form method="post" action="{% url 'statements:delete' statement.pk %}">
+                {% csrf_token %}
+                <button class="button button-outline" type="submit">Delete this upload</button>
+            </form>
+        </div>
+    </section>
+</main>
+{% endblock %}
