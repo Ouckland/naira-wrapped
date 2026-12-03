@@ -3,9 +3,9 @@
 {% block title %}Naira Wrapped — Your year, told in money{% endblock %}
 
 {% block body %}
-<header class="site-header">
+<header class="site-header page-width">
     <a class="brand" href="{% url 'home' %}" aria-label="Naira Wrapped home">
-        <span class="brand-mark" aria-hidden="true">N</span>
+        <span class="brand-mark" aria-hidden="true">NW</span>
         <span>Naira <strong>Wrapped</strong></span>
     </a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation" data-menu-toggle>
@@ -13,102 +13,121 @@
         <span class="menu-toggle-lines" aria-hidden="true"></span>
     </button>
     <nav class="site-nav" id="primary-navigation" aria-label="Main navigation">
-        <a href="#how-it-works">How it works</a>
-        <a href="#privacy">Privacy</a>
-        <a class="button button-small" href="#how-it-works">Get started</a>
+        <a href="#how-it-works">The idea</a>
+        <a href="#privacy">Your data</a>
+        <a class="nav-cta" href="#how-it-works">Take a look <span aria-hidden="true">↘</span></a>
     </nav>
 </header>
 
 <main>
     <section class="hero page-width">
         <div class="hero-copy">
-            <p class="eyebrow"><span class="eyebrow-dot"></span> Your money. Your year. Your story.</p>
-            <h1>Your year,<br>told in <span>money.</span></h1>
-            <p class="hero-intro">Make sense of your bank or wallet statement with a personal recap of where your money went and what made your year.</p>
+            <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true">✳</span> Naira Wrapped <span class="eyebrow-divider">/</span> your year in review</p>
+            <h1>
+                <span class="hero-line">Money moved.</span>
+                <span class="hero-line hero-line-accent">Life happened.</span>
+                <span class="hero-line hero-line-last">Let's rewind.</span>
+            </h1>
+            <p class="hero-intro">A yearbook for your money. Turn a Nigerian bank or wallet statement into a bright, honest story about the year you lived.</p>
             <div class="hero-actions">
-                <a class="button" href="#how-it-works">See how it works <span aria-hidden="true">↗</span></a>
+                <a class="button" href="#how-it-works">See the idea <span aria-hidden="true">↘</span></a>
                 <p>No account needed to get started.</p>
             </div>
-            <ul class="trust-points" aria-label="Product principles">
-                <li><span aria-hidden="true">✓</span> No bank password, PIN or OTP</li>
-                <li><span aria-hidden="true">✓</span> Built for Nigerian banks and wallets</li>
-            </ul>
+            <p class="hero-footnote"><span aria-hidden="true">✦</span> No bank password, PIN or OTP. Ever.</p>
         </div>
 
-        <div class="hero-art" aria-label="Illustration of a financial year recap">
-            <div class="orbit orbit-one"></div>
-            <div class="orbit orbit-two"></div>
-            <div class="spark spark-one" aria-hidden="true">✳</div>
-            <div class="spark spark-two" aria-hidden="true">✳</div>
-            <article class="recap-card">
-                <div class="recap-topline">
-                    <span class="recap-brand"><span class="mini-mark">N</span> NAIRA WRAPPED</span>
-                    <span class="preview-tag">YOUR PREVIEW</span>
-                </div>
-                <p class="recap-label">A year in money</p>
-                <h2>Your story<br>is taking shape.</h2>
-                <div class="chart-bars" aria-hidden="true">
-                    <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
-                </div>
-                <div class="chart-legend">
-                    <span><i class="legend-dot income-dot"></i>Money in</span>
-                    <span><i class="legend-dot spending-dot"></i>Money out</span>
-                </div>
-                <div class="recap-footer">
-                    <span>Made from your statement</span>
-                    <span aria-hidden="true">✦</span>
-                </div>
+        <div class="hero-stage" role="img" aria-label="A playful yearbook cover illustration. It contains no personal financial data.">
+            <div class="stage-sun" aria-hidden="true"></div>
+            <span class="stage-caption caption-top">AN EDITION OF YOUR OWN</span>
+            <span class="stage-caption caption-side">THE YEARBOOK / 001</span>
+            <div class="backdrop-type" aria-hidden="true">YEAR</div>
+            <article class="yearbook-cover" aria-hidden="true">
+                <div class="cover-topline"><span>NAIRA WRAPPED</span><span>VOL. 01</span></div>
+                <p class="cover-kicker">A little look back at</p>
+                <h2>your<br><em>money</em><br>year.</h2>
+                <div class="cover-rule"></div>
+                <div class="cover-bottomline"><span>THE GOOD. THE SPONTANEOUS.</span><span>NGN / LIFE</span></div>
+                <span class="cover-sticker">YOURS<br>TO TELL</span>
             </article>
-            <div class="floating-note note-top"><span>01</span> Your year, in perspective</div>
-            <div class="floating-note note-bottom"><span class="note-check">✓</span> No sign-up to begin</div>
+            <div class="orbit-stamp stamp-one" aria-hidden="true">MADE OF<br>YOUR MOVES</div>
+            <div class="orbit-stamp stamp-two" aria-hidden="true">ISSUE<br>001</div>
+            <div class="stage-spark spark-one" aria-hidden="true">✳</div>
+            <div class="stage-spark spark-two" aria-hidden="true">✦</div>
         </div>
     </section>
 
-    <section class="how-section" id="how-it-works">
+    <div class="motion-ticker" aria-label="Money in, money out, life in between">
+        <div class="ticker-track" aria-hidden="true">
+            <span>Money in</span><i>✳</i><span>Money out</span><i>✳</i><span>Life in between</span><i>✳</i>
+            <span>Money in</span><i>✳</i><span>Money out</span><i>✳</i><span>Life in between</span><i>✳</i>
+        </div>
+    </div>
+
+    <section class="story-section" id="how-it-works">
         <div class="page-width">
-            <div class="section-heading">
-                <p class="eyebrow">A simpler way to look back</p>
-                <h2>From statement<br>to <span>your story.</span></h2>
+            <div class="section-heading" data-reveal>
+                <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true">✳</span> Three little chapters</p>
+                <h2>A statement is just<br>the <span>beginning.</span></h2>
+                <p class="section-intro">The numbers tell you what happened. The story helps you see what it meant.</p>
             </div>
-            <div class="steps">
-                <article class="step-card">
-                    <span class="step-number">01</span>
-                    <div class="step-icon icon-file" aria-hidden="true">↥</div>
-                    <h3>Start with a statement</h3>
-                    <p>Use a statement you already have from your bank or wallet. No bank login details needed.</p>
+            <div class="chapters">
+                <article class="chapter chapter-one" data-reveal>
+                    <span class="chapter-index">CHAPTER 01 <i>—</i> THE SOURCE</span>
+                    <div class="chapter-art receipt-art" aria-hidden="true">
+                        <span class="receipt-mark">₦</span>
+                        <span class="receipt-line"></span>
+                        <span class="receipt-line short"></span>
+                        <span class="receipt-line"></span>
+                        <span class="receipt-total">YOUR<br>STATEMENT</span>
+                    </div>
+                    <h3>Bring your year along.</h3>
+                    <p>Start with a statement you already have from your bank or wallet. No bank login details needed.</p>
+                    <span class="chapter-foot">A file, not your password.</span>
                 </article>
-                <article class="step-card">
-                    <span class="step-number">02</span>
-                    <div class="step-icon icon-pattern" aria-hidden="true">⌁</div>
-                    <h3>Find the patterns</h3>
-                    <p>See your money movement made easier to understand, with insights grounded in your transactions.</p>
+                <article class="chapter chapter-two" data-reveal>
+                    <span class="chapter-index">CHAPTER 02 <i>—</i> THE PATTERNS</span>
+                    <div class="chapter-art pattern-art" aria-hidden="true">
+                        <span class="pattern-dot dot-a"></span><span class="pattern-dot dot-b"></span>
+                        <span class="pattern-dot dot-c"></span><span class="pattern-dot dot-d"></span>
+                        <span class="pattern-loop"></span>
+                        <span class="pattern-note">oh,<br>that's where<br>it went.</span>
+                    </div>
+                    <h3>Find the plot twists.</h3>
+                    <p>Make sense of the money coming in, going out and all the little patterns in between.</p>
+                    <span class="chapter-foot">Clear numbers. No made-up insights.</span>
                 </article>
-                <article class="step-card">
-                    <span class="step-number">03</span>
-                    <div class="step-icon icon-story" aria-hidden="true">✳</div>
-                    <h3>Get your Wrapped</h3>
-                    <p>Turn the numbers into a personal story you can keep private or choose to share.</p>
+                <article class="chapter chapter-three" data-reveal>
+                    <span class="chapter-index">CHAPTER 03 <i>—</i> THE STORY</span>
+                    <div class="chapter-art story-art" aria-hidden="true">
+                        <span class="story-star star-a">✳</span>
+                        <span class="story-big-type">THAT<br>WAS<br>YOUR<br>YEAR.</span>
+                        <span class="story-star star-b">✦</span>
+                    </div>
+                    <h3>Keep the good bits.</h3>
+                    <p>Get a personal recap to keep to yourself, or share only what you choose.</p>
+                    <span class="chapter-foot">Your story. Your call.</span>
                 </article>
             </div>
         </div>
     </section>
 
-    <section class="privacy-section page-width" id="privacy">
-        <div class="privacy-mark" aria-hidden="true">✳</div>
-        <div>
-            <p class="eyebrow">Your money is personal</p>
-            <h2>Your story should be yours to share.</h2>
-            <p>We will never ask for your bank password, PIN or one-time code. Your financial story is private by default; sharing should always be your choice.</p>
+    <section class="privacy-section page-width" id="privacy" data-reveal>
+        <div class="privacy-aside"><span>OUR PROMISE</span><span>NOTE / 001</span></div>
+        <div class="privacy-copy">
+            <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true">✳</span> The fine print, made plain</p>
+            <h2>Your money story<br>is <em>yours.</em></h2>
+            <p>We won't ask for your bank password, PIN or one-time code. Your recap stays private unless you decide to share it.</p>
         </div>
-        <a class="text-link" href="#how-it-works">See how it works <span aria-hidden="true">→</span></a>
+        <div class="privacy-stamp" aria-hidden="true">PRIVATE<br>BY DEFAULT</div>
     </section>
 </main>
 
 <footer class="site-footer page-width">
     <a class="brand" href="{% url 'home' %}">
-        <span class="brand-mark" aria-hidden="true">N</span>
+        <span class="brand-mark" aria-hidden="true">NW</span>
         <span>Naira <strong>Wrapped</strong></span>
     </a>
-    <p>Your money. Your year. Your story.</p>
+    <p>For the year you actually had.</p>
+    <a class="footer-top" href="#top">Back to top ↑</a>
 </footer>
 {% endblock %}
