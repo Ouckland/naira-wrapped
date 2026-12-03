@@ -23,6 +23,14 @@ confirmed import from the same guest and institution are marked as likely
 duplicates and excluded from confirmation. Rows without references are never
 automatically marked as duplicates.
 
+## Categorization and corrections
+
+Imported descriptions receive conservative keyword-based category suggestions.
+Unmatched descriptions stay uncategorized. Guests can change a category and set
+an optional display description while reviewing or after confirmation. The
+original description, amount, and date remain unchanged; category corrections
+are marked as manual and are scoped to the guest session that owns the import.
+
 Deleting an import deletes its private upload and all associated transactions.
 Uploads expire 30 days after receipt by default; `STATEMENT_RETENTION_DAYS`
 can change this duration to a positive number of days.

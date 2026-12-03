@@ -3,29 +3,14 @@ from django.contrib import messages
 from django.core.paginator import Paginator
 from django.http import HttpResponseNotAllowed
 from django.shortcuts import get_object_or_404, redirect, render
-from django.utils.crypto import salted_hmac
 
 from transactions.models import Transaction
 
 from .forms import StatementUploadForm
+from .guest import get_guest_session_hash
 from .models import StatementImport
 from .services import InvalidStatementState, confirm_statement as confirm_import
 from .services import process_statement as process_import
-
-
-def _guest_session_hash(request, *, create=False):
-    session_key = request.session.session_key
-    if session_key is None and create:
-        request.session.create()
-        request.session['statement_guest_initialized'] = True
-        session_key = request.session.session_key
-    if session_key is None:
-        return None
-    return salted_hmac(
-        'statements.guest_session',
-        session_key,
-        secret=settings.SECRET_KEY,
-    ).hexdigest()
 
 
 def upload_statement(request):
@@ -34,7 +19,7 @@ def upload_statement(request):
         if form.is_valid():
             uploaded_file = form.cleaned_data['statement_file']
             statement = StatementImport(
-                guest_session_hash=_guest_session_hash(request, create=True),
+                guest_session_hash=get_guest_session_hash(request, create=True),
                 institution=form.cleaned_data['institution'],
                 original_filename=uploaded_file.name,
                 file_format=uploaded_file.name.rsplit('.', 1)[-1].lower(),
@@ -53,7 +38,7 @@ def upload_statement(request):
 
 
 def statement_detail(request, pk):
-    guest_hash = _guest_session_hash(request)
+    guest_hash = get_guest_session_hash(request)
     statement = get_object_or_404(
         StatementImport,
         pk=pk,
@@ -68,6 +53,7 @@ def statement_detail(request, pk):
     return render(request, 'statements/detail.html', {
         'statement': statement,
         'transactions': transactions,
+        'category_choices': Transaction.Category.choices,
     })
 
 
@@ -78,7 +64,7 @@ def process_statement(request, pk):
     statement = get_object_or_404(
         StatementImport,
         pk=pk,
-        guest_session_hash=_guest_session_hash(request),
+        guest_session_hash=get_guest_session_hash(request),
     )
     try:
         process_import(statement)
@@ -94,7 +80,7 @@ def confirm_statement(request, pk):
     statement = get_object_or_404(
         StatementImport,
         pk=pk,
-        guest_session_hash=_guest_session_hash(request),
+        guest_session_hash=get_guest_session_hash(request),
     )
     try:
         confirm_import(statement)
@@ -107,7 +93,7 @@ def delete_statement(request, pk):
     if request.method != 'POST':
         return HttpResponseNotAllowed(['POST'])
 
-    guest_hash = _guest_session_hash(request)
+    guest_hash = get_guest_session_hash(request)
     statement = get_object_or_404(
         StatementImport,
         pk=pk,

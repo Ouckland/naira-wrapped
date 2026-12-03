@@ -2416,6 +2416,13 @@ body {
     margin-top: 28px;
 }
 
+.category-guidance {
+    margin: 0 0 12px;
+    color: var(--ink-soft);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
 .transaction-table-wrap {
     overflow-x: auto;
     border: 1px solid var(--line);
@@ -2423,7 +2430,7 @@ body {
 
 .transaction-table {
     width: 100%;
-    min-width: 760px;
+    min-width: 960px;
     border-collapse: collapse;
     font-size: 12px;
     text-align: left;
@@ -2446,6 +2453,45 @@ body {
 .transaction-table td:nth-child(2) {
     min-width: 150px;
     overflow-wrap: anywhere;
+}
+
+.transaction-source-description {
+    display: block;
+    margin-top: 4px;
+    color: var(--ink-soft);
+    font-size: 10px;
+}
+
+.transaction-edit-form {
+    min-width: 190px;
+    display: grid;
+    gap: 7px;
+}
+
+.transaction-edit-form select,
+.transaction-edit-form input {
+    width: 100%;
+    min-height: 34px;
+    padding: 7px 8px;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    background: var(--paper);
+    color: var(--ink);
+    font: 11px/1.4 var(--sans);
+}
+
+.transaction-edit-form .button {
+    min-height: 34px;
+    justify-self: start;
+    padding: 8px 10px;
+    font-size: 10px;
+}
+
+.category-source {
+    color: var(--ink-soft);
+    font-family: var(--mono);
+    font-size: 8px;
+    text-transform: uppercase;
 }
 
 .transaction-table tr:last-child td {

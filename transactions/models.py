@@ -9,6 +9,27 @@ class Transaction(models.Model):
         CREDIT = 'credit', 'Credit'
         DEBIT = 'debit', 'Debit'
 
+    class Category(models.TextChoices):
+        UNCATEGORIZED = 'uncategorized', 'Uncategorized'
+        INCOME = 'income', 'Income'
+        TRANSFERS = 'transfers', 'Transfers'
+        FOOD = 'food', 'Food & groceries'
+        TRANSPORT = 'transport', 'Transport'
+        BILLS = 'bills', 'Bills & utilities'
+        AIRTIME_DATA = 'airtime_data', 'Airtime & data'
+        HOUSING = 'housing', 'Housing'
+        EDUCATION = 'education', 'Education'
+        SHOPPING = 'shopping', 'Shopping'
+        HEALTH = 'health', 'Health'
+        ENTERTAINMENT = 'entertainment', 'Entertainment'
+        BANK_FEES = 'bank_fees', 'Bank fees'
+        CASH = 'cash', 'Cash'
+
+    class CategorySource(models.TextChoices):
+        UNASSIGNED = 'unassigned', 'Unassigned'
+        RULE = 'rule', 'Rule suggestion'
+        MANUAL = 'manual', 'Manually assigned'
+
     statement = models.ForeignKey(
         StatementImport,
         on_delete=models.CASCADE,
@@ -21,6 +42,17 @@ class Transaction(models.Model):
     direction = models.CharField(max_length=6, choices=Direction.choices)
     currency = models.CharField(max_length=3, default='NGN')
     external_reference = models.CharField(max_length=255, blank=True)
+    display_description = models.CharField(max_length=500, blank=True)
+    category = models.CharField(
+        max_length=20,
+        choices=Category.choices,
+        default=Category.UNCATEGORIZED,
+    )
+    category_source = models.CharField(
+        max_length=12,
+        choices=CategorySource.choices,
+        default=CategorySource.UNASSIGNED,
+    )
     balance_after = models.DecimalField(
         max_digits=18,
         decimal_places=2,

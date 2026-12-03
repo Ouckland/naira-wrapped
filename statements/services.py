@@ -1,6 +1,7 @@
 from django.db import transaction
 from django.utils import timezone
 
+from transactions.categorization import suggest_category
 from transactions.models import Transaction
 
 from .models import StatementImport
@@ -73,6 +74,7 @@ def process_statement(statement):
             )
             if row.external_reference:
                 seen_keys.add(duplicate_key)
+            category = suggest_category(row.description, row.direction)
             transactions.append(Transaction(
                 statement=statement,
                 source_row=row.source_row,
@@ -82,6 +84,12 @@ def process_statement(statement):
                 direction=row.direction,
                 currency=row.currency,
                 external_reference=row.external_reference,
+                category=category,
+                category_source=(
+                    Transaction.CategorySource.RULE
+                    if category != Transaction.Category.UNCATEGORIZED
+                    else Transaction.CategorySource.UNASSIGNED
+                ),
                 balance_after=row.balance_after,
                 is_duplicate=is_duplicate,
             ))

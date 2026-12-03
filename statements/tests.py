@@ -32,7 +32,9 @@ class GuestStatementUploadTests(TestCase):
             ),
         })
         self.assertEqual(response.status_code, 302)
-        return StatementImport.objects.get(pk=response.url.strip('/').split('/')[-1])
+        return StatementImport.objects.get(
+            pk=response['Location'].strip('/').split('/')[-1],
+        )
 
     def process(self, statement):
         return self.client.post(
@@ -146,13 +148,16 @@ class GuestStatementUploadTests(TestCase):
             reverse('statements:detail', kwargs={'pk': statement.pk}),
         )
         statement.refresh_from_db()
-        transaction = statement.transactions.get()
+        transaction = Transaction.objects.get(statement=statement)
         self.assertEqual(statement.status, StatementImport.Status.PREVIEW)
         self.assertEqual(statement.parsed_transaction_count, 1)
         self.assertEqual(transaction.amount, Decimal('500'))
         self.assertEqual(transaction.direction, Transaction.Direction.DEBIT)
         self.assertFalse(transaction.is_confirmed)
-        self.assertContains(self.client.get(response.url), 'Confirm transactions')
+        self.assertContains(
+            self.client.get(response['Location']),
+            'Confirm transactions',
+        )
 
         self.confirm(statement)
         statement.refresh_from_db()
@@ -184,6 +189,94 @@ class GuestStatementUploadTests(TestCase):
             'Description is missing.',
         )
 
+    def test_guest_can_override_category_and_display_name_without_changing_source_data(self):
+        statement = self.upload_csv(
+            'date,description,amount,direction\n'
+            '2025-01-01,Shoprite groceries,500,debit\n'
+        )
+        self.process(statement)
+        transaction = Transaction.objects.get(statement=statement)
+        original_date = transaction.transaction_date
+        update_url = reverse('transactions:update', kwargs={'pk': transaction.pk})
+
+        self.assertEqual(transaction.category, Transaction.Category.FOOD)
+        self.assertEqual(
+            transaction.category_source,
+            Transaction.CategorySource.RULE,
+        )
+        response = self.client.post(update_url, {
+            'category': Transaction.Category.TRANSPORT,
+            'display_description': 'Airport ride',
+            'amount': '1.00',
+            'page': '1',
+        })
+
+        self.assertRedirects(
+            response,
+            reverse('statements:detail', kwargs={'pk': statement.pk}),
+        )
+        transaction.refresh_from_db()
+        self.assertEqual(transaction.category, Transaction.Category.TRANSPORT)
+        self.assertEqual(
+            transaction.category_source,
+            Transaction.CategorySource.MANUAL,
+        )
+        self.assertEqual(transaction.display_description, 'Airport ride')
+        self.assertEqual(transaction.description, 'Shoprite groceries')
+        self.assertEqual(transaction.amount, Decimal('500'))
+        self.assertEqual(transaction.transaction_date, original_date)
+        self.assertContains(
+            self.client.get(response['Location']),
+            'Bank: Shoprite groceries',
+        )
+
+        self.confirm(statement)
+        transaction.refresh_from_db()
+        self.assertEqual(transaction.category, Transaction.Category.TRANSPORT)
+        self.assertTrue(transaction.is_confirmed)
+        self.client.post(update_url, {
+            'category': Transaction.Category.FOOD,
+            'display_description': 'Groceries',
+        })
+        transaction.refresh_from_db()
+        self.assertEqual(transaction.category, Transaction.Category.FOOD)
+        self.assertEqual(transaction.display_description, 'Groceries')
+
+    def test_correction_is_scoped_to_guest_and_rejects_invalid_categories(self):
+        statement = self.upload_csv(
+            'date,description,amount,direction\n'
+            '2025-01-01,Unknown merchant,500,debit\n'
+        )
+        self.process(statement)
+        transaction = Transaction.objects.get(statement=statement)
+        update_url = reverse('transactions:update', kwargs={'pk': transaction.pk})
+
+        other_browser = self.client_class()
+        self.assertEqual(
+            other_browser.post(update_url, {
+                'category': Transaction.Category.FOOD,
+                'display_description': '',
+            }).status_code,
+            404,
+        )
+        response = self.client.post(update_url, {
+            'category': 'not-a-category',
+            'display_description': 'Changed',
+        })
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(
+            response['Location'],
+            reverse('statements:detail', kwargs={'pk': statement.pk}),
+        )
+        transaction.refresh_from_db()
+        self.assertEqual(transaction.category, Transaction.Category.UNCATEGORIZED)
+        self.assertEqual(transaction.display_description, '')
+        self.assertContains(
+            self.client.get(response['Location']),
+            'Could not save your correction',
+        )
+
     def test_parser_accepts_trailing_decimal_zeroes_and_rejects_overflow(self):
         statement = self.upload_csv(
             'date,description,amount,direction\n'
@@ -196,7 +289,10 @@ class GuestStatementUploadTests(TestCase):
         statement.refresh_from_db()
         self.assertEqual(statement.parsed_transaction_count, 1)
         self.assertEqual(statement.rejected_row_count, 1)
-        self.assertEqual(statement.transactions.get().amount, Decimal('1.23'))
+        self.assertEqual(
+            Transaction.objects.get(statement=statement).amount,
+            Decimal('1.23'),
+        )
         self.assertIn('too large', statement.validation_errors[0]['message'])
 
     def test_parser_enforces_row_limit_after_header(self):
@@ -228,12 +324,28 @@ class GuestStatementUploadTests(TestCase):
         )
         self.process(changed_amount)
 
-        self.assertTrue(duplicate.transactions.get().is_duplicate)
-        self.assertFalse(changed_amount.transactions.get().is_duplicate)
+        duplicate_transaction = Transaction.objects.get(statement=duplicate)
+        self.assertTrue(duplicate_transaction.is_duplicate)
+        self.assertFalse(
+            Transaction.objects.get(statement=changed_amount).is_duplicate
+        )
+        self.assertEqual(
+            self.client.post(
+                reverse(
+                    'transactions:update',
+                    kwargs={'pk': duplicate_transaction.pk},
+                ),
+                {
+                    'category': Transaction.Category.FOOD,
+                    'display_description': 'Not included',
+                },
+            ).status_code,
+            404,
+        )
 
     def test_xlsx_statement_is_supported(self):
         workbook = Workbook()
-        worksheet = workbook.active
+        worksheet = workbook.worksheets[0]
         worksheet.append(['Date', 'Description', 'Amount', 'Direction'])
         worksheet.append(['2025-01-01', 'Airtime', 100, 'Debit'])
         content = BytesIO()
@@ -247,14 +359,17 @@ class GuestStatementUploadTests(TestCase):
             ),
         })
         statement = StatementImport.objects.get(
-            pk=statement_response.url.strip('/').split('/')[-1],
+            pk=statement_response['Location'].strip('/').split('/')[-1],
         )
 
         self.process(statement)
 
         statement.refresh_from_db()
         self.assertEqual(statement.status, StatementImport.Status.PREVIEW)
-        self.assertEqual(statement.transactions.get().amount, Decimal('100'))
+        self.assertEqual(
+            Transaction.objects.get(statement=statement).amount,
+            Decimal('100'),
+        )
 
     def test_expired_uploads_and_files_are_purged(self):
         statement = self.upload_csv(
@@ -286,7 +401,7 @@ class GuestStatementUploadTests(TestCase):
             repeated,
             reverse('statements:detail', kwargs={'pk': statement.pk}),
         )
-        self.assertEqual(statement.transactions.count(), 1)
+        self.assertEqual(Transaction.objects.filter(statement=statement).count(), 1)
 
     def test_unrecognized_columns_produce_visible_failed_state(self):
         statement = self.upload_csv('Memo,Value\nLunch,500\n')
