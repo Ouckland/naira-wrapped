@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}Your financial snapshot — Naira Wrapped{% endblock %}
+{% block description %}See your confirmed money in, spending, category totals, and monthly trends, grouped by currency.{% endblock %}
+
+{% block body %}
+<header class="site-header page-width">
+    <a class="brand" href="{% url 'home' %}" aria-label="Naira Wrapped home">
+        <span class="brand-mark" aria-hidden="true">NW</span>
+        <strong>naira wrapped</strong>
+    </a>
+    <nav class="site-nav" aria-label="Main navigation">
+        <a href="{% url 'statements:upload' %}">Upload another</a>
+        <a href="{% url 'home' %}">Back to home</a>
+    </nav>
+</header>
+
+<main class="insights-page page-width">
+    <section class="insights-intro" aria-labelledby="insights-title">
+        <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true">✳</span> Your numbers <span class="eyebrow-divider">/</span> guest insights</p>
+        <h1 id="insights-title">A little clarity<br><em>in your money.</em></h1>
+        <p>Every figure comes from a confirmed, non-duplicate transaction in your current browser session. Different currencies are kept separate; no exchange rates are assumed.</p>
+    </section>
+
+    {% if currencies %}
+        <p class="insights-method">Money in, spending, and net cash flow exclude transactions categorized as Transfers. Transfer amounts are shown separately. Unrecognized transfers may remain in other categories, so review your category labels before relying on these totals.</p>
+        {% for summary in currencies %}
+            <section class="insights-currency" aria-labelledby="currency-{{ forloop.counter }}">
+                <header class="insights-currency-header">
+                    <div>
+                        <p class="eyebrow">One currency at a time</p>
+                        <h2 id="currency-{{ forloop.counter }}">{{ summary.currency }}</h2>
+                    </div>
+                    <p class="insights-period">
+                        {% if summary.period %}
+                            {{ summary.period.0|date:"j M Y" }} — {{ summary.period.1|date:"j M Y" }}
+                        {% endif %}
+                        <span>{{ summary.transaction_count }} confirmed transaction{{ summary.transaction_count|pluralize }}</span>
+                    </p>
+                </header>
+
+                <div class="insights-metrics">
+                    <article class="insight-metric">
+                        <span>Money in</span>
+                        <strong>{{ summary.money_in|floatformat:2 }}</strong>
+                        <small>Credits excluding transfers</small>
+                    </article>
+                    <article class="insight-metric">
+                        <span>Spending</span>
+                        <strong>{{ summary.spending|floatformat:2 }}</strong>
+                        <small>Debits excluding transfers</small>
+                    </article>
+                    <article class="insight-metric">
+                        <span>Net cash flow</span>
+                        <strong>{{ summary.net_flow|floatformat:2 }}</strong>
+                        <small>Money in minus spending</small>
+                    </article>
+                </div>
+
+                <section class="insights-transfers" aria-label="Transfers excluded from totals">
+                    <span>Transfers excluded from totals</span>
+                    <span>In <strong>{{ summary.transfer_in|floatformat:2 }} {{ summary.currency }}</strong></span>
+                    <span>Out <strong>{{ summary.transfer_out|floatformat:2 }} {{ summary.currency }}</strong></span>
+                </section>
+
+                <div class="insights-detail-grid">
+                    <section class="insights-panel" aria-labelledby="trend-{{ forloop.counter }}">
+                        <div class="insights-panel-heading">
+                            <h3 id="trend-{{ forloop.counter }}">Monthly movement</h3>
+                            <span>12 months ending at latest non-transfer activity</span>
+                        </div>
+                        {% if summary.months %}
+                            <div class="trend-chart" aria-hidden="true">
+                                {% for month in summary.months %}
+                                    <div class="trend-month">
+                                        <div class="trend-bars">
+                                            <span class="trend-bar trend-bar-in" style="height: {{ month.money_in_height }}%"></span>
+                                            <span class="trend-bar trend-bar-out" style="height: {{ month.spending_height }}%"></span>
+                                        </div>
+                                        <span class="trend-month-label">{{ month.label }}</span>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            <div class="trend-legend" aria-hidden="true">
+                                <span><i class="trend-bar-in"></i> Money in</span>
+                                <span><i class="trend-bar-out"></i> Spending</span>
+                            </div>
+                            <table class="visually-hidden">
+                                <caption>Monthly money in and spending in {{ summary.currency }}</caption>
+                                <thead><tr><th>Month</th><th>Money in</th><th>Spending</th></tr></thead>
+                                <tbody>
+                                    {% for month in summary.months %}
+                                        <tr>
+                                            <th>{{ month.label }}</th>
+                                            <td>{{ month.money_in|floatformat:2 }}</td>
+                                            <td>{{ month.spending|floatformat:2 }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        {% else %}
+                            <p class="insights-empty-note">There is no non-transfer movement to chart yet.</p>
+                        {% endif %}
+                    </section>
+
+                    <section class="insights-panel" aria-labelledby="categories-{{ forloop.counter }}">
+                        <div class="insights-panel-heading">
+                            <h3 id="categories-{{ forloop.counter }}">Spending by category</h3>
+                            <span>Confirmed debits, excluding transfers</span>
+                        </div>
+                        {% if summary.categories %}
+                            <ol class="category-breakdown">
+                                {% for category in summary.categories %}
+                                    <li>
+                                        <div class="category-breakdown-heading">
+                                            <span>{{ category.name }}</span>
+                                            <strong>{{ category.amount|floatformat:2 }} {{ summary.currency }}</strong>
+                                        </div>
+                                        <progress value="{{ category.share_percent }}" max="100" aria-label="{{ category.name }} share of spending"></progress>
+                                        <small>{{ category.transaction_count }} transaction{{ category.transaction_count|pluralize }}</small>
+                                    </li>
+                                {% endfor %}
+                            </ol>
+                        {% else %}
+                            <p class="insights-empty-note">No non-transfer debits to categorize yet.</p>
+                        {% endif %}
+                    </section>
+                </div>
+
+                {% if summary.uncategorized_count %}
+                    <p class="insights-review-note">{{ summary.uncategorized_count }} transaction{{ summary.uncategorized_count|pluralize }} still need a category. Reopen a statement review to assign one.</p>
+                {% endif %}
+            </section>
+        {% endfor %}
+    {% else %}
+        <section class="insights-empty" aria-labelledby="empty-insights-title">
+            <p class="eyebrow">Nothing to summarize yet</p>
+            <h2 id="empty-insights-title">Your story starts<br><em>with a statement.</em></h2>
+            <p>Confirm an import to see private summaries and monthly trends for this browser session.</p>
+            <a class="button button-dark" href="{% url 'statements:upload' %}">Upload a statement <span aria-hidden="true">↗</span></a>
+        </section>
+    {% endif %}
+</main>
+{% endblock %}

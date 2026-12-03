@@ -31,6 +31,16 @@ an optional display description while reviewing or after confirmation. The
 original description, amount, and date remain unchanged; category corrections
 are marked as manual and are scoped to the guest session that owns the import.
 
+## Financial snapshots
+
+The guest insights page aggregates only confirmed, non-duplicate transactions
+from unexpired imports in the same browser session. Amounts are never combined
+across currencies. Credits and debits categorized as transfers are reported
+separately and excluded from net flow, spending totals, and monthly trends.
+Unrecognized transfers can still appear in other categories; the page explains
+this limitation. The monthly chart covers the 12 calendar months ending at the
+latest non-transfer activity for each currency.
+
 Deleting an import deletes its private upload and all associated transactions.
 Uploads expire 30 days after receipt by default; `STATEMENT_RETENTION_DAYS`
 can change this duration to a positive number of days.

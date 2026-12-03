@@ -129,6 +129,9 @@
         {% endif %}
 
         <div class="receipt-actions">
+            {% if statement.status == 'imported' and statement.imported_transaction_count %}
+                <a class="button button-dark" href="{% url 'analytics:overview' %}">See your insights <span aria-hidden="true">↗</span></a>
+            {% endif %}
             {% if statement.status == 'preview' %}
                 <form method="post" action="{% url 'statements:confirm' statement.pk %}">
                     {% csrf_token %}
