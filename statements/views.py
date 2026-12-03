@@ -1,11 +1,16 @@
 from django.conf import settings
 from django.contrib import messages
+from django.core.paginator import Paginator
 from django.http import HttpResponseNotAllowed
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.crypto import salted_hmac
 
+from transactions.models import Transaction
+
 from .forms import StatementUploadForm
 from .models import StatementImport
+from .services import InvalidStatementState, confirm_statement as confirm_import
+from .services import process_statement as process_import
 
 
 def _guest_session_hash(request, *, create=False):
@@ -54,7 +59,48 @@ def statement_detail(request, pk):
         pk=pk,
         guest_session_hash=guest_hash,
     )
-    return render(request, 'statements/detail.html', {'statement': statement})
+    transactions = Paginator(
+        Transaction.objects.filter(statement=statement),
+        100,
+    ).get_page(
+        request.GET.get('page')
+    )
+    return render(request, 'statements/detail.html', {
+        'statement': statement,
+        'transactions': transactions,
+    })
+
+
+def process_statement(request, pk):
+    if request.method != 'POST':
+        return HttpResponseNotAllowed(['POST'])
+
+    statement = get_object_or_404(
+        StatementImport,
+        pk=pk,
+        guest_session_hash=_guest_session_hash(request),
+    )
+    try:
+        process_import(statement)
+    except InvalidStatementState as error:
+        messages.error(request, str(error))
+    return redirect('statements:detail', pk=statement.pk)
+
+
+def confirm_statement(request, pk):
+    if request.method != 'POST':
+        return HttpResponseNotAllowed(['POST'])
+
+    statement = get_object_or_404(
+        StatementImport,
+        pk=pk,
+        guest_session_hash=_guest_session_hash(request),
+    )
+    try:
+        confirm_import(statement)
+    except InvalidStatementState as error:
+        messages.error(request, str(error))
+    return redirect('statements:detail', pk=statement.pk)
 
 
 def delete_statement(request, pk):

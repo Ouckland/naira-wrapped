@@ -15,7 +15,7 @@ class StatementUploadForm(forms.Form):
     statement_file = forms.FileField(
         label='Choose a statement file',
         widget=forms.ClearableFileInput(attrs={
-            'accept': '.csv,.pdf,.xlsx',
+            'accept': '.csv,.xlsx',
         }),
     )
 
@@ -23,11 +23,11 @@ class StatementUploadForm(forms.Form):
         uploaded_file = self.cleaned_data['statement_file']
         filename = PurePath(uploaded_file.name).name
         extension = PurePath(filename).suffix.lower()
-        allowed_extensions = {'.csv', '.pdf', '.xlsx'}
+        allowed_extensions = {'.csv', '.xlsx'}
 
         if extension not in allowed_extensions:
             raise forms.ValidationError(
-                'Choose a CSV, PDF, or Excel (.xlsx) statement.'
+                'Choose a CSV or Excel (.xlsx) statement. PDF extraction is not supported yet.'
             )
         if len(filename) > 255:
             raise forms.ValidationError('The filename must be 255 characters or fewer.')
@@ -44,12 +44,6 @@ class StatementUploadForm(forms.Form):
             content = uploaded_file.read()
             uploaded_file.seek(0)
             self._validate_csv(content)
-        elif extension == '.pdf':
-            uploaded_file.seek(0)
-            sample = uploaded_file.read(4096)
-            uploaded_file.seek(0)
-            if not sample.lstrip().startswith(b'%PDF-'):
-                raise forms.ValidationError('This file does not look like a PDF statement.')
         else:
             self._validate_xlsx(uploaded_file)
 

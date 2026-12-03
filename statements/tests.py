@@ -1,8 +1,19 @@
+from io import BytesIO
+from datetime import timedelta
+from decimal import Decimal
+from unittest.mock import patch
+
+from django.core.management import call_command
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
+from openpyxl import Workbook
 
 from .models import StatementImport
+from .parsers.base import ParserError
+from .parsers.tabular import _parse_rows
+from transactions.models import Transaction
 
 
 class GuestStatementUploadTests(TestCase):
@@ -10,6 +21,28 @@ class GuestStatementUploadTests(TestCase):
         for statement in StatementImport.objects.all():
             statement.uploaded_file.delete(save=False)
         super().tearDown()
+
+    def upload_csv(self, content, filename='wallet-export.csv'):
+        response = self.client.post(reverse('statements:upload'), {
+            'institution': StatementImport.Institution.OPAY,
+            'statement_file': SimpleUploadedFile(
+                filename,
+                content.encode('utf-8'),
+                content_type='text/csv',
+            ),
+        })
+        self.assertEqual(response.status_code, 302)
+        return StatementImport.objects.get(pk=response.url.strip('/').split('/')[-1])
+
+    def process(self, statement):
+        return self.client.post(
+            reverse('statements:process', kwargs={'pk': statement.pk}),
+        )
+
+    def confirm(self, statement):
+        return self.client.post(
+            reverse('statements:confirm', kwargs={'pk': statement.pk}),
+        )
 
     def test_guest_can_upload_view_and_delete_private_statement(self):
         upload_url = reverse('statements:upload')
@@ -61,21 +94,21 @@ class GuestStatementUploadTests(TestCase):
         self.assertFalse(statement.uploaded_file.storage.exists(statement.uploaded_file.name))
         self.assertContains(self.client.get(upload_url), 'Your statement upload has been deleted.')
 
-    def test_rejects_unsupported_extension_and_invalid_file_signature(self):
+    def test_rejects_unsupported_extensions_including_pdf(self):
         upload_url = reverse('statements:upload')
         unsupported = self.client.post(upload_url, {
             'institution': StatementImport.Institution.PALMPAY,
             'statement_file': SimpleUploadedFile('statement.exe', b'not a statement'),
         })
         self.assertEqual(unsupported.status_code, 200)
-        self.assertContains(unsupported, 'Choose a CSV, PDF, or Excel')
+        self.assertContains(unsupported, 'Choose a CSV or Excel')
 
-        invalid_pdf = self.client.post(upload_url, {
+        pdf = self.client.post(upload_url, {
             'institution': StatementImport.Institution.PALMPAY,
-            'statement_file': SimpleUploadedFile('statement.pdf', b'plain text'),
+            'statement_file': SimpleUploadedFile('statement.pdf', b'%PDF-not-parsed'),
         })
-        self.assertEqual(invalid_pdf.status_code, 200)
-        self.assertContains(invalid_pdf, 'does not look like a PDF')
+        self.assertEqual(pdf.status_code, 200)
+        self.assertContains(pdf, 'PDF extraction is not supported yet')
         self.assertFalse(StatementImport.objects.exists())
 
     @override_settings(MAX_STATEMENT_UPLOAD_BYTES=1024 * 1024)
@@ -99,3 +132,171 @@ class GuestStatementUploadTests(TestCase):
         self.assertContains(response, 'multipart/form-data')
         self.assertContains(response, 'no account needed')
         self.assertContains(self.client.get(reverse('home')), reverse('statements:upload'))
+
+    def test_statement_is_previewed_then_only_confirmed_transactions_are_imported(self):
+        statement = self.upload_csv(
+            'date,description,amount,direction,reference,balance\n'
+            '2025-01-01,Groceries,500,debit,TX-001,9500\n'
+        )
+
+        response = self.process(statement)
+
+        self.assertRedirects(
+            response,
+            reverse('statements:detail', kwargs={'pk': statement.pk}),
+        )
+        statement.refresh_from_db()
+        transaction = statement.transactions.get()
+        self.assertEqual(statement.status, StatementImport.Status.PREVIEW)
+        self.assertEqual(statement.parsed_transaction_count, 1)
+        self.assertEqual(transaction.amount, Decimal('500'))
+        self.assertEqual(transaction.direction, Transaction.Direction.DEBIT)
+        self.assertFalse(transaction.is_confirmed)
+        self.assertContains(self.client.get(response.url), 'Confirm transactions')
+
+        self.confirm(statement)
+        statement.refresh_from_db()
+        transaction.refresh_from_db()
+        self.assertEqual(statement.status, StatementImport.Status.IMPORTED)
+        self.assertEqual(statement.imported_transaction_count, 1)
+        self.assertTrue(transaction.is_confirmed)
+
+        statement.uploaded_file.delete(save=False)
+        statement.delete()
+        self.assertFalse(Transaction.objects.filter(pk=transaction.pk).exists())
+
+    def test_preview_keeps_valid_rows_and_reports_rejected_rows(self):
+        statement = self.upload_csv(
+            'date,description,amount,direction\n'
+            '2025-01-01,Bus fare,500,debit\n'
+            '2025-01-02,,200,debit\n'
+        )
+
+        self.process(statement)
+
+        statement.refresh_from_db()
+        self.assertEqual(statement.status, StatementImport.Status.PREVIEW)
+        self.assertEqual(statement.parsed_transaction_count, 1)
+        self.assertEqual(statement.rejected_row_count, 1)
+        self.assertEqual(statement.validation_errors[0]['row'], 3)
+        self.assertContains(
+            self.client.get(reverse('statements:detail', kwargs={'pk': statement.pk})),
+            'Description is missing.',
+        )
+
+    def test_parser_accepts_trailing_decimal_zeroes_and_rejects_overflow(self):
+        statement = self.upload_csv(
+            'date,description,amount,direction\n'
+            '2025-01-01,Small amount,ngn 1.230,debit\n'
+            '2025-01-02,Large amount,10000000000000000,debit\n'
+        )
+
+        self.process(statement)
+
+        statement.refresh_from_db()
+        self.assertEqual(statement.parsed_transaction_count, 1)
+        self.assertEqual(statement.rejected_row_count, 1)
+        self.assertEqual(statement.transactions.get().amount, Decimal('1.23'))
+        self.assertIn('too large', statement.validation_errors[0]['message'])
+
+    def test_parser_enforces_row_limit_after_header(self):
+        header = ('date', 'description', 'amount', 'direction')
+        first_row = ('2025-01-01', 'One', '1', 'debit')
+        second_row = ('2025-01-02', 'Two', '2', 'debit')
+
+        with patch('statements.parsers.tabular.MAX_ROWS', 1):
+            self.assertEqual(len(_parse_rows([header, first_row]).transactions), 1)
+            with self.assertRaises(ParserError):
+                _parse_rows([header, first_row, second_row])
+
+    def test_duplicate_detection_requires_reference_date_and_amount_match(self):
+        original = self.upload_csv(
+            'date,description,amount,direction,reference\n'
+            '2025-01-01,Transfer,500,debit,TX-001\n'
+        )
+        self.process(original)
+        self.confirm(original)
+
+        duplicate = self.upload_csv(
+            'date,description,amount,direction,reference\n'
+            '2025-01-01,Transfer copy,500,debit,TX-001\n'
+        )
+        self.process(duplicate)
+        changed_amount = self.upload_csv(
+            'date,description,amount,direction,reference\n'
+            '2025-01-01,Transfer,501,debit,TX-001\n'
+        )
+        self.process(changed_amount)
+
+        self.assertTrue(duplicate.transactions.get().is_duplicate)
+        self.assertFalse(changed_amount.transactions.get().is_duplicate)
+
+    def test_xlsx_statement_is_supported(self):
+        workbook = Workbook()
+        worksheet = workbook.active
+        worksheet.append(['Date', 'Description', 'Amount', 'Direction'])
+        worksheet.append(['2025-01-01', 'Airtime', 100, 'Debit'])
+        content = BytesIO()
+        workbook.save(content)
+        statement_response = self.client.post(reverse('statements:upload'), {
+            'institution': StatementImport.Institution.PALMPAY,
+            'statement_file': SimpleUploadedFile(
+                'wallet-export.xlsx',
+                content.getvalue(),
+                content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            ),
+        })
+        statement = StatementImport.objects.get(
+            pk=statement_response.url.strip('/').split('/')[-1],
+        )
+
+        self.process(statement)
+
+        statement.refresh_from_db()
+        self.assertEqual(statement.status, StatementImport.Status.PREVIEW)
+        self.assertEqual(statement.transactions.get().amount, Decimal('100'))
+
+    def test_expired_uploads_and_files_are_purged(self):
+        statement = self.upload_csv(
+            'date,description,amount,direction\n'
+            '2025-01-01,Bus fare,500,debit\n'
+        )
+        uploaded_file_name = statement.uploaded_file.name
+        storage = statement.uploaded_file.storage
+        StatementImport.objects.filter(pk=statement.pk).update(
+            expires_at=timezone.now() - timedelta(seconds=1),
+        )
+
+        call_command('purge_expired_statements')
+
+        self.assertFalse(StatementImport.objects.filter(pk=statement.pk).exists())
+        self.assertFalse(storage.exists(uploaded_file_name))
+
+    def test_statement_processing_is_one_time_and_requires_post(self):
+        statement = self.upload_csv(
+            'date,description,amount,direction\n'
+            '2025-01-01,Bus fare,500,debit\n'
+        )
+        process_url = reverse('statements:process', kwargs={'pk': statement.pk})
+
+        self.assertEqual(self.client.get(process_url).status_code, 405)
+        self.process(statement)
+        repeated = self.process(statement)
+        self.assertRedirects(
+            repeated,
+            reverse('statements:detail', kwargs={'pk': statement.pk}),
+        )
+        self.assertEqual(statement.transactions.count(), 1)
+
+    def test_unrecognized_columns_produce_visible_failed_state(self):
+        statement = self.upload_csv('Memo,Value\nLunch,500\n')
+
+        self.process(statement)
+
+        statement.refresh_from_db()
+        self.assertEqual(statement.status, StatementImport.Status.FAILED)
+        self.assertIn('Could not find transaction date', statement.processing_error)
+        self.assertContains(
+            self.client.get(reverse('statements:detail', kwargs={'pk': statement.pk})),
+            'Could not find transaction date',
+        )

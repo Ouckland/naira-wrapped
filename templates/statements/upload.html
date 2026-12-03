@@ -44,19 +44,19 @@
                 <label for="{{ form.statement_file.id_for_label }}">{{ form.statement_file.label }}</label>
                 <div class="file-input-wrap">
                     {{ form.statement_file }}
-                    <span class="file-input-hint">CSV, PDF, or Excel (.xlsx)</span>
+                    <span class="file-input-hint">CSV or Excel (.xlsx)</span>
                 </div>
                 {% for error in form.statement_file.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
             </div>
 
-            <p class="form-privacy-note">Your file is stored privately and linked to this browser session. You can delete it from the receipt page. Upload limit: {{ max_upload_size_mb }} MB.</p>
+            <p class="form-privacy-note">Your file is stored privately for up to 30 days and linked to this browser session. You can delete it and its transaction data at any time. Upload limit: {{ max_upload_size_mb }} MB.</p>
             <button class="button button-dark" type="submit">Upload statement <span aria-hidden="true">↗</span></button>
         </form>
 
         <aside class="upload-next-step">
             <span class="next-step-index">01 / 02</span>
             <h2>First, the file.<br><em>Then, your story.</em></h2>
-            <p>This first step securely receives your statement. We haven't enabled transaction extraction yet, so no figures or insights are generated from this upload.</p>
+            <p>We will read CSV and Excel files into a private preview. Check every row before confirming. Provider-specific export formats are not yet verified.</p>
         </aside>
     </section>
 </main>

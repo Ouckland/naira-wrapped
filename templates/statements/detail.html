@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
-{% block title %}Statement received — Naira Wrapped{% endblock %}
-{% block description %}Your statement upload has been received and is stored privately.{% endblock %}
+{% block title %}Statement review — Naira Wrapped{% endblock %}
+{% block description %}Review and confirm statement transactions stored privately for your Naira Wrapped story.{% endblock %}
 
 {% block body %}
 <header class="site-header page-width">
@@ -16,21 +16,101 @@
 </header>
 
 <main class="form-page page-width">
+    {% if messages %}
+        <div class="form-messages" role="status">
+            {% for message in messages %}<p>{{ message }}</p>{% endfor %}
+        </div>
+    {% endif %}
     <section class="receipt-panel" aria-labelledby="receipt-title">
-        <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true">✳</span> File received <span class="eyebrow-divider">/</span> {{ statement.get_institution_display }}</p>
+        <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true">✳</span> {{ statement.get_institution_display }} <span class="eyebrow-divider">/</span> {{ statement.get_status_display }}</p>
         <h1 id="receipt-title">Your file is<br><em>in safe hands.</em></h1>
         <p class="receipt-file"><span aria-hidden="true">▤</span> {{ statement.original_filename }}</p>
         <dl class="receipt-details">
             <div><dt>Format</dt><dd>{{ statement.file_format|upper }}</dd></div>
             <div><dt>Uploaded</dt><dd>{{ statement.uploaded_at|date:"j M Y, H:i" }}</dd></div>
-            <div><dt>Status</dt><dd>{{ statement.get_status_display }}</dd></div>
+            <div><dt>Delete after</dt><dd>{{ statement.expires_at|date:"j M Y" }}</dd></div>
+            {% if statement.status == 'preview' or statement.status == 'imported' %}
+                <div><dt>Valid rows</dt><dd>{{ statement.parsed_transaction_count }}</dd></div>
+                <div><dt>Skipped rows</dt><dd>{{ statement.rejected_row_count }}</dd></div>
+                {% if statement.status == 'imported' %}
+                    <div><dt>Confirmed</dt><dd>{{ statement.imported_transaction_count }}</dd></div>
+                {% endif %}
+            {% endif %}
         </dl>
-        <p class="receipt-notice">Your statement is stored privately and can only be viewed through this browser session. Transaction extraction isn't available yet, so this upload has not generated financial insights.</p>
+
+        {% if statement.status == 'uploaded' %}
+            <p class="receipt-notice">Only CSV and Excel (.xlsx) files are processed. We use a generic column matcher; bank-specific export layouts have not yet been verified. Processing creates a private preview and does not add transactions to your story.</p>
+            <form method="post" action="{% url 'statements:process' statement.pk %}">
+                {% csrf_token %}
+                <button class="button button-dark" type="submit">Read statement <span aria-hidden="true">↗</span></button>
+            </form>
+        {% elif statement.status == 'processing' %}
+            <p class="receipt-notice" role="status">Your statement is being processed. Refresh this page in a moment to review the preview.</p>
+        {% elif statement.status == 'failed' %}
+            <p class="receipt-notice" role="alert">{{ statement.processing_error }}</p>
+            <p class="receipt-notice">Check that your CSV or Excel file contains a header row with a date, description, and amount (or debit/credit) column. Your original file is still available for deletion below.</p>
+        {% elif statement.status == 'preview' %}
+            <p class="receipt-notice">Check the rows and any skipped-row messages before confirming. Rows marked as likely duplicates are excluded. Only confirming adds transactions to your story.</p>
+        {% elif statement.status == 'imported' %}
+            <p class="receipt-notice">Your confirmed transactions are ready for a future story. Deleting this statement will also delete its transaction records.</p>
+        {% endif %}
+
+        {% if statement.validation_errors %}
+            <section class="row-errors" aria-labelledby="row-errors-title">
+                <h2 id="row-errors-title">Rows to check</h2>
+                <ul>
+                    {% for error in statement.validation_errors %}
+                        <li>Row {{ error.row }}: {{ error.message }}</li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% endif %}
+
+        {% if transactions %}
+            <section class="transaction-preview" aria-labelledby="preview-title">
+                <h2 id="preview-title">Transaction preview</h2>
+                <div class="transaction-table-wrap">
+                    <table class="transaction-table">
+                        <thead>
+                            <tr><th>Date</th><th>Description</th><th>Direction</th><th>Amount</th><th>Currency</th><th>Review</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for row in transactions %}
+                                <tr>
+                                    <td>{{ row.transaction_date|date:"j M Y, H:i" }}</td>
+                                    <td>{{ row.description }}</td>
+                                    <td>{{ row.get_direction_display }}</td>
+                                    <td>{{ row.amount|floatformat:2 }}</td>
+                                    <td>{{ row.currency }}</td>
+                                    <td>{% if row.is_duplicate %}Likely duplicate{% else %}Include{% endif %}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <nav class="pagination" aria-label="Transaction pages">
+                    {% if transactions.has_previous %}
+                        <a href="?page={{ transactions.previous_page_number }}">Previous</a>
+                    {% endif %}
+                    <span>Page {{ transactions.number }} of {{ transactions.paginator.num_pages }}</span>
+                    {% if transactions.has_next %}
+                        <a href="?page={{ transactions.next_page_number }}">Next</a>
+                    {% endif %}
+                </nav>
+            </section>
+        {% endif %}
+
         <div class="receipt-actions">
-            <a class="button button-dark" href="{% url 'statements:upload' %}">Upload another <span aria-hidden="true">↗</span></a>
+            {% if statement.status == 'preview' %}
+                <form method="post" action="{% url 'statements:confirm' statement.pk %}">
+                    {% csrf_token %}
+                    <button class="button button-dark" type="submit">Confirm transactions <span aria-hidden="true">↗</span></button>
+                </form>
+            {% endif %}
+            <a class="button button-outline" href="{% url 'statements:upload' %}">Upload another</a>
             <form method="post" action="{% url 'statements:delete' statement.pk %}">
                 {% csrf_token %}
-                <button class="button button-outline" type="submit">Delete this upload</button>
+                <button class="button button-outline" type="submit">Delete statement and data</button>
             </form>
         </div>
     </section>

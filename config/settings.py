@@ -149,6 +149,9 @@ STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 PRIVATE_UPLOAD_ROOT = Path(os.getenv('PRIVATE_UPLOAD_ROOT', BASE_DIR / 'private_uploads'))
 MAX_STATEMENT_UPLOAD_BYTES = 10 * 1024 * 1024
+STATEMENT_RETENTION_DAYS = int(os.getenv('STATEMENT_RETENTION_DAYS', '30'))
+if STATEMENT_RETENTION_DAYS < 1:
+    raise ImproperlyConfigured('STATEMENT_RETENTION_DAYS must be at least one.')
 STORAGES = {
     'default': {
         'BACKEND': 'django.core.files.storage.FileSystemStorage',
