@@ -1,133 +1,178 @@
 {% extends "base.html" %}
 
-{% block title %}Naira Wrapped — Your year, told in money{% endblock %}
+{% block title %}Naira Wrapped — Your year, in money{% endblock %}
+{% block description %}A thoughtful look back at the year behind your bank and wallet statements. No account needed to explore Naira Wrapped.{% endblock %}
 
 {% block body %}
 <header class="site-header page-width">
-    <a class="brand" href="{% url 'home' %}" aria-label="Naira Wrapped home">
+    <a class="brand" href="#top" aria-label="Naira Wrapped home">
         <span class="brand-mark" aria-hidden="true">NW</span>
-        <span>Naira <strong>Wrapped</strong></span>
+        <strong>naira wrapped</strong>
     </a>
-    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation" data-menu-toggle>
-        <span class="visually-hidden">Toggle navigation</span>
+    <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="primary-navigation" aria-label="Toggle navigation">
         <span class="menu-toggle-lines" aria-hidden="true"></span>
     </button>
     <nav class="site-nav" id="primary-navigation" aria-label="Main navigation">
-        <a href="#how-it-works">The idea</a>
-        <a href="#privacy">Your data</a>
-        <a class="nav-cta" href="#how-it-works">Take a look <span aria-hidden="true">↘</span></a>
+        <details class="nav-palette" data-palette-navigation>
+            <summary aria-label="Choose a color palette" title="Choose a color palette">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M12 3.5a8.5 8.5 0 1 0 0 17h1.2a2 2 0 0 0 1.4-3.4 1.5 1.5 0 0 1 1.1-2.6H18a3 3 0 0 0 3-3c0-4.4-4-8-9-8Z"></path>
+                    <circle cx="7.5" cy="11" r="1"></circle>
+                    <circle cx="10" cy="7.5" r="1"></circle>
+                    <circle cx="15" cy="8" r="1"></circle>
+                </svg>
+            </summary>
+            <div class="nav-palette-menu" role="group" aria-label="Choose a story palette">
+                <button class="nav-palette-option" type="button" data-theme-choice="paper" aria-pressed="true"><span class="theme-swatch swatch-paper" aria-hidden="true"></span>Paper</button>
+                <button class="nav-palette-option" type="button" data-theme-choice="lagoon" aria-pressed="false"><span class="theme-swatch swatch-lagoon" aria-hidden="true"></span>Lagoon</button>
+                <button class="nav-palette-option" type="button" data-theme-choice="orchid" aria-pressed="false"><span class="theme-swatch swatch-orchid" aria-hidden="true"></span>Orchid</button>
+                <button class="nav-palette-option" type="button" data-theme-choice="citrus" aria-pressed="false"><span class="theme-swatch swatch-citrus" aria-hidden="true"></span>Citrus</button>
+                <button class="nav-palette-option" type="button" data-theme-choice="night" aria-pressed="false"><span class="theme-swatch swatch-night" aria-hidden="true"></span>Night shift</button>
+                <button class="nav-palette-option" type="button" data-theme-choice="coast" aria-pressed="false"><span class="theme-swatch swatch-coast" aria-hidden="true"></span>Coast</button>
+            </div>
+        </details>
+        <a href="#story">The experience</a>
+        <a href="#privacy">Your privacy</a>
+        <a class="nav-cta" href="#story">Take a look <span aria-hidden="true">↗</span></a>
     </nav>
 </header>
 
 <main>
-    <section class="hero page-width">
+    <section class="hero page-width" aria-labelledby="hero-title">
         <div class="hero-copy">
-            <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true">✳</span> Naira Wrapped <span class="eyebrow-divider">/</span> your year in review</p>
-            <h1>
-                <span class="hero-line">Money moved.</span>
-                <span class="hero-line hero-line-accent">Life happened.</span>
-                <span class="hero-line hero-line-last">Let's rewind.</span>
+            <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true">✳</span> A year in money, seen differently <span class="eyebrow-divider">/</span> made for you</p>
+            <h1 id="hero-title">
+                <span class="hero-line">That was</span>
+                <span class="hero-line hero-line-accent">your year.</span>
             </h1>
-            <p class="hero-intro">A yearbook for your money. Turn a Nigerian bank or wallet statement into a bright, honest story about the year you lived.</p>
+            <p class="hero-intro">Not just totals. The little routines, big detours, and everything your money did in between.</p>
             <div class="hero-actions">
-                <a class="button" href="#how-it-works">See the idea <span aria-hidden="true">↘</span></a>
-                <p>No account needed to get started.</p>
+                <a class="button button-dark" href="#story">Take a look back <span aria-hidden="true">↓</span></a>
+                <span class="hero-note">No bank login. No account needed to explore.</span>
             </div>
-            <p class="hero-footnote"><span aria-hidden="true">✦</span> No bank password, PIN or OTP. Ever.</p>
         </div>
 
-        <div class="hero-stage" role="img" aria-label="A playful yearbook cover illustration. It contains no personal financial data.">
-            <div class="stage-sun" aria-hidden="true"></div>
-            <span class="stage-caption caption-top">AN EDITION OF YOUR OWN</span>
-            <span class="stage-caption caption-side">THE YEARBOOK / 001</span>
-            <div class="backdrop-type" aria-hidden="true">YEAR</div>
-            <article class="yearbook-cover" aria-hidden="true">
-                <div class="cover-topline"><span>NAIRA WRAPPED</span><span>VOL. 01</span></div>
-                <p class="cover-kicker">A little look back at</p>
-                <h2>your<br><em>money</em><br>year.</h2>
-                <div class="cover-rule"></div>
-                <div class="cover-bottomline"><span>THE GOOD. THE SPONTANEOUS.</span><span>NGN / LIFE</span></div>
-                <span class="cover-sticker">YOURS<br>TO TELL</span>
-            </article>
-            <div class="orbit-stamp stamp-one" aria-hidden="true">MADE OF<br>YOUR MOVES</div>
-            <div class="orbit-stamp stamp-two" aria-hidden="true">ISSUE<br>001</div>
-            <div class="stage-spark spark-one" aria-hidden="true">✳</div>
-            <div class="stage-spark spark-two" aria-hidden="true">✦</div>
+        <div class="hero-stage" aria-label="Illustrated preview of a personal yearbook">
+            <div class="stage-orbit stage-orbit-one" aria-hidden="true"></div>
+            <div class="stage-orbit stage-orbit-two" aria-hidden="true"></div>
+            <div class="yearbook-cover">
+                <span class="cover-kicker">A PERSONAL YEARBOOK</span>
+                <span class="cover-star" aria-hidden="true">✳</span>
+                <span class="cover-title">your year<br>in money</span>
+                <span class="cover-footer">THE LITTLE THINGS. THE BIG PICTURE.</span>
+            </div>
+            <span class="stage-sticker">LOOK<br>WHAT<br>HAPPENED</span>
+            <span class="stage-caption">A story made from your statement.<br><b>Your details stay yours.</b></span>
+            <span class="stage-spark stage-spark-one" aria-hidden="true">✳</span>
+            <span class="stage-spark stage-spark-two" aria-hidden="true">✦</span>
         </div>
     </section>
 
-    <div class="motion-ticker" aria-label="Money in, money out, life in between">
+    <div class="ticker" aria-label="A year is made of many little moments">
         <div class="ticker-track" aria-hidden="true">
-            <span>Money in</span><i>✳</i><span>Money out</span><i>✳</i><span>Life in between</span><i>✳</i>
-            <span>Money in</span><i>✳</i><span>Money out</span><i>✳</i><span>Life in between</span><i>✳</i>
+            <span>PAYDAY PLANS</span><i>✳</i><span>THE LITTLE TREATS</span><i>✳</i><span>BIG DETOURS</span><i>✳</i><span>YOUR YEAR, YOUR WAY</span><i>✳</i>
+            <span>PAYDAY PLANS</span><i>✳</i><span>THE LITTLE TREATS</span><i>✳</i><span>BIG DETOURS</span><i>✳</i><span>YOUR YEAR, YOUR WAY</span><i>✳</i>
         </div>
     </div>
 
-    <section class="story-section" id="how-it-works">
+    <section class="story-section" id="story" data-story-scroll data-active-chapter="1" aria-labelledby="story-title">
         <div class="page-width">
-            <div class="section-heading" data-reveal>
-                <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true">✳</span> Three little chapters</p>
-                <h2>A statement is just<br>the <span>beginning.</span></h2>
-                <p class="section-intro">The numbers tell you what happened. The story helps you see what it meant.</p>
+            <div class="story-intro" data-reveal>
+                <div>
+                    <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true">✳</span> More than a balance</p>
+                    <h2 id="story-title">Every year has a story.<br><em>Here's how it could feel.</em></h2>
+                </div>
+                <p class="story-intro-note">Choose a palette, then scroll through a little preview. The colors shift with each chapter—your choice stays yours.</p>
             </div>
-            <div class="chapters">
-                <article class="chapter chapter-one" data-reveal>
-                    <span class="chapter-index">CHAPTER 01 <i>—</i> THE SOURCE</span>
-                    <div class="chapter-art receipt-art" aria-hidden="true">
-                        <span class="receipt-mark">₦</span>
-                        <span class="receipt-line"></span>
-                        <span class="receipt-line short"></span>
-                        <span class="receipt-line"></span>
-                        <span class="receipt-total">YOUR<br>STATEMENT</span>
+
+            <div class="theme-picker" role="group" aria-label="Choose a story palette">
+                <button class="theme-option" type="button" data-theme-choice="paper" aria-pressed="true">
+                    <span class="theme-swatch swatch-paper" aria-hidden="true"></span><span>Paper</span>
+                </button>
+                <button class="theme-option" type="button" data-theme-choice="lagoon" aria-pressed="false">
+                    <span class="theme-swatch swatch-lagoon" aria-hidden="true"></span><span>Lagoon</span>
+                </button>
+                <button class="theme-option" type="button" data-theme-choice="orchid" aria-pressed="false">
+                    <span class="theme-swatch swatch-orchid" aria-hidden="true"></span><span>Orchid</span>
+                </button>
+                <button class="theme-option" type="button" data-theme-choice="citrus" aria-pressed="false">
+                    <span class="theme-swatch swatch-citrus" aria-hidden="true"></span><span>Citrus</span>
+                </button>
+                <button class="theme-option" type="button" data-theme-choice="night" aria-pressed="false">
+                    <span class="theme-swatch swatch-night" aria-hidden="true"></span><span>Night shift</span>
+                </button>
+                <button class="theme-option" type="button" data-theme-choice="coast" aria-pressed="false">
+                    <span class="theme-swatch swatch-coast" aria-hidden="true"></span><span>Coast</span>
+                </button>
+                <span class="visually-hidden" data-theme-announcement aria-live="polite"></span>
+            </div>
+
+            <section class="manifesto-scroll" data-scroll-words aria-label="A thought about your year in money">
+                <div class="manifesto-sticky">
+                    <p class="manifesto-kicker">A year, seen in hindsight</p>
+                    <p class="manifesto-line"><span data-scroll-word>Money</span> <span data-scroll-word>moves</span> <span data-scroll-word>through</span> <span data-scroll-word>the</span> <span data-scroll-word>everyday.</span> <span data-scroll-word>Look</span> <span data-scroll-word>closer,</span> <span data-scroll-word>and</span> <span data-scroll-word>the</span> <span data-scroll-word>small</span> <span data-scroll-word>moments</span> <span data-scroll-word>start</span> <span data-scroll-word>to</span> <span data-scroll-word>tell</span> <span data-scroll-word>a</span> <span data-scroll-word>story.</span></p>
+                    <span class="manifesto-progress" aria-hidden="true"><span data-scroll-progress></span></span>
+                    <span class="manifesto-index" data-scroll-index aria-hidden="true">01 / 16</span>
+                </div>
+            </section>
+
+            <div class="story-layout" data-active-chapter="1">
+                <div class="story-stage-wrap">
+                    <div class="story-stage" aria-hidden="true">
+                        <div class="story-scene scene-one">
+                            <span class="scene-kicker">A YEAR IN MONEY / 01</span>
+                            <span class="scene-number">01</span>
+                            <div class="scene-orbit scene-orbit-a"></div>
+                            <div class="scene-orbit scene-orbit-b"></div>
+                            <p class="scene-title">The rhythm<br>of your year.</p>
+                            <span class="scene-footnote">IT WAS ALL GOING SOMEWHERE</span>
+                        </div>
+                        <div class="story-scene scene-two">
+                            <span class="scene-kicker">A YEAR IN MONEY / 02</span>
+                            <span class="scene-number">02</span>
+                            <div class="scene-stamp">LITTLE<br>BY LITTLE</div>
+                            <p class="scene-title">Small things<br>add up.</p>
+                            <span class="scene-footnote">THE DETAILS HAVE A WAY OF ADDING UP</span>
+                        </div>
+                        <div class="story-scene scene-three">
+                            <span class="scene-kicker">A YEAR IN MONEY / 03</span>
+                            <span class="scene-number">03</span>
+                            <div class="scene-sun"></div>
+                            <p class="scene-title">Make it<br>your story.</p>
+                            <span class="scene-footnote">YOUR YEAR. YOUR POINT OF VIEW.</span>
+                        </div>
+                        <span class="stage-disclaimer">ILLUSTRATIVE PREVIEW · NOT FINANCIAL DATA</span>
                     </div>
-                    <h3>Bring your year along.</h3>
-                    <p>Start with a statement you already have from your bank or wallet. No bank login details needed.</p>
-                    <span class="chapter-foot">A file, not your password.</span>
-                </article>
-                <article class="chapter chapter-two" data-reveal>
-                    <span class="chapter-index">CHAPTER 02 <i>—</i> THE PATTERNS</span>
-                    <div class="chapter-art pattern-art" aria-hidden="true">
-                        <span class="pattern-dot dot-a"></span><span class="pattern-dot dot-b"></span>
-                        <span class="pattern-dot dot-c"></span><span class="pattern-dot dot-d"></span>
-                        <span class="pattern-loop"></span>
-                        <span class="pattern-note">oh,<br>that's where<br>it went.</span>
-                    </div>
-                    <h3>Find the plot twists.</h3>
-                    <p>Make sense of the money coming in, going out and all the little patterns in between.</p>
-                    <span class="chapter-foot">Clear numbers. No made-up insights.</span>
-                </article>
-                <article class="chapter chapter-three" data-reveal>
-                    <span class="chapter-index">CHAPTER 03 <i>—</i> THE STORY</span>
-                    <div class="chapter-art story-art" aria-hidden="true">
-                        <span class="story-star star-a">✳</span>
-                        <span class="story-big-type">THAT<br>WAS<br>YOUR<br>YEAR.</span>
-                        <span class="story-star star-b">✦</span>
-                    </div>
-                    <h3>Keep the good bits.</h3>
-                    <p>Get a personal recap to keep to yourself, or share only what you choose.</p>
-                    <span class="chapter-foot">Your story. Your call.</span>
-                </article>
+                </div>
+
+                <div class="story-chapters">
+                    <article class="story-chapter" data-story-chapter="1">
+                        <p class="chapter-label">CHAPTER 01 <span>/</span> THE RHYTHM</p>
+                        <h3>It wasn't random.<br><em>It was your rhythm.</em></h3>
+                        <p>Paydays, plans, little rituals, unexpected turns. A year is full of patterns you don't notice while you're living it.</p>
+                    </article>
+                    <article class="story-chapter" data-story-chapter="2">
+                        <p class="chapter-label">CHAPTER 02 <span>/</span> THE DETAILS</p>
+                        <h3>The little things<br><em>belong in the story.</em></h3>
+                        <p>The everyday choices count too. The quick stops, the shared costs, the things you kept choosing—each one is part of the picture.</p>
+                    </article>
+                    <article class="story-chapter" data-story-chapter="3">
+                        <p class="chapter-label">CHAPTER 03 <span>/</span> YOUR TAKE</p>
+                        <h3>Make the year<br><em>mean something to you.</em></h3>
+                        <p>A clear, personal look back can help you notice what mattered. No judgement, just your year—seen from a new angle.</p>
+                    </article>
+                </div>
             </div>
         </div>
     </section>
 
     <section class="privacy-section page-width" id="privacy" data-reveal>
-        <div class="privacy-aside"><span>OUR PROMISE</span><span>NOTE / 001</span></div>
-        <div class="privacy-copy">
-            <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true">✳</span> The fine print, made plain</p>
-            <h2>Your money story<br>is <em>yours.</em></h2>
-            <p>We won't ask for your bank password, PIN or one-time code. Your recap stays private unless you decide to share it.</p>
+        <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true">✳</span> Your money. Your story.</p>
+        <div class="privacy-content">
+            <h2>Personal means<br><em>personal.</em></h2>
+            <p>Naira Wrapped is being built around your statements—not your bank password. This preview uses no financial data and asks for no bank login.</p>
         </div>
-        <div class="privacy-stamp" aria-hidden="true">PRIVATE<br>BY DEFAULT</div>
+        <a class="footer-top" href="#top">BACK TO THE TOP ↑</a>
     </section>
 </main>
-
-<footer class="site-footer page-width">
-    <a class="brand" href="{% url 'home' %}">
-        <span class="brand-mark" aria-hidden="true">NW</span>
-        <span>Naira <strong>Wrapped</strong></span>
-    </a>
-    <p>For the year you actually had.</p>
-    <a class="footer-top" href="#top">Back to top ↑</a>
-</footer>
 {% endblock %}

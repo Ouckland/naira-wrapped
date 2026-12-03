@@ -8,4 +8,16 @@ class PublicLandingPageTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, 'home.html')
-        self.assertContains(response, 'No account needed to get started.')
+        self.assertContains(response, 'No account needed to explore.')
+
+    def test_homepage_has_a_selectable_palette_and_scroll_story(self):
+        response = self.client.get(reverse('home'))
+        content = response.content
+        self.assertContains(response, 'data-palette-navigation')
+        self.assertContains(response, 'aria-label="Choose a color palette"')
+        for palette in (b'paper', b'lagoon', b'orchid', b'citrus', b'night', b'coast'):
+            self.assertEqual(content.count(b'data-theme-choice="' + palette + b'"'), 2)
+
+        self.assertContains(response, 'data-story-scroll')
+        self.assertEqual(content.count(b'data-story-chapter='), 3)
+        self.assertEqual(content.count(b'data-scroll-word>'), 16)
