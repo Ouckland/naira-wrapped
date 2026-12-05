@@ -177,6 +177,10 @@ def _parse_direction(value: Any) -> str | None:
     return DIRECTION_ALIASES.get(_normalise_header(value))
 
 
+def _is_empty_split_amount(value: Any) -> bool:
+    return value is None or not str(value).strip() or str(value).strip() == '--'
+
+
 def _parse_row(
     row: tuple[Any, ...],
     columns: dict[str, int],
@@ -199,8 +203,16 @@ def _parse_row(
     direction: str
 
     if 'amount' not in columns:
-        debit = _parse_decimal(debit_value, 'Debit amount') if str(debit_value or '').strip() else Decimal('0')
-        credit = _parse_decimal(credit_value, 'Credit amount') if str(credit_value or '').strip() else Decimal('0')
+        debit = (
+            _parse_decimal(debit_value, 'Debit amount')
+            if not _is_empty_split_amount(debit_value)
+            else Decimal('0')
+        )
+        credit = (
+            _parse_decimal(credit_value, 'Credit amount')
+            if not _is_empty_split_amount(credit_value)
+            else Decimal('0')
+        )
         if debit < 0 or credit < 0:
             raise ValueError('Debit and credit columns must contain positive amounts.')
         if debit and credit:

@@ -371,6 +371,73 @@ class GuestStatementUploadTests(TestCase):
             Decimal('100'),
         )
 
+    def test_opay_xlsx_treats_double_dash_as_empty_split_amount(self):
+        workbook = Workbook()
+        worksheet = workbook.worksheets[0]
+        worksheet.append(['Wallet Account Statement'])
+        worksheet.append(['Account Type', 'Wallet Account'])
+        worksheet.append([])
+        worksheet.append([
+            'Trans. Date',
+            'Value Date',
+            'Description',
+            'Debit(₦)',
+            'Credit(₦)',
+            'Balance After(₦)',
+            'Channel',
+            'Transaction Reference',
+        ])
+        worksheet.append([
+            '01 Dec 2026 00:52:46',
+            '01 Dec 2026',
+            'Transfer to wallet',
+            '4,900.00',
+            '--',
+            '0.00',
+            'Mobile',
+            'SYNTHETIC-DEBIT',
+        ])
+        worksheet.append([
+            '01 Dec 2026 06:23:33',
+            '01 Dec 2026',
+            'Transfer from wallet',
+            '--',
+            '1,575.00',
+            '1,575.00',
+            'Mobile',
+            'SYNTHETIC-CREDIT',
+        ])
+        content = BytesIO()
+        workbook.save(content)
+        upload_response = self.client.post(reverse('statements:upload'), {
+            'institution': StatementImport.Institution.OPAY,
+            'statement_file': SimpleUploadedFile(
+                'opay-export.xlsx',
+                content.getvalue(),
+                content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            ),
+        })
+        statement = StatementImport.objects.get(
+            pk=upload_response['Location'].strip('/').split('/')[-1],
+        )
+
+        self.process(statement)
+
+        statement.refresh_from_db()
+        transactions = list(
+            Transaction.objects.filter(statement=statement).order_by('source_row'),
+        )
+        self.assertEqual(statement.status, StatementImport.Status.PREVIEW)
+        self.assertEqual(statement.parsed_transaction_count, 2)
+        self.assertEqual(statement.rejected_row_count, 0)
+        self.assertEqual(
+            [(transaction.amount, transaction.direction) for transaction in transactions],
+            [
+                (Decimal('4900.00'), Transaction.Direction.DEBIT),
+                (Decimal('1575.00'), Transaction.Direction.CREDIT),
+            ],
+        )
+
     def test_expired_uploads_and_files_are_purged(self):
         statement = self.upload_csv(
             'date,description,amount,direction\n'
