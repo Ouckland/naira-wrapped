@@ -37,7 +37,12 @@
 
             <div class="form-field">
                 <label for="{{ form.institution.id_for_label }}">{{ form.institution.label }}</label>
-                {{ form.institution }}
+                <div class="select-control">
+                    {{ form.institution }}
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="m7 10 5 5 5-5"></path>
+                    </svg>
+                </div>
                 {% for error in form.institution.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
             </div>
 
@@ -45,7 +50,7 @@
                 <label for="{{ form.statement_file.id_for_label }}">{{ form.statement_file.label }}</label>
                 <div class="file-input-wrap">
                     {{ form.statement_file }}
-                    <span class="file-input-hint">CSV or Excel (.xlsx)</span>
+                    <span class="file-input-hint" id="statement-file-hint">CSV or Excel (.xlsx)</span>
                 </div>
                 {% for error in form.statement_file.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
             </div>

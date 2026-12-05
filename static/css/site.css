@@ -2289,20 +2289,99 @@ body {
 }
 
 .form-field > label {
-    font-size: 13px;
-    font-weight: 750;
+    color: var(--ink-soft);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .07em;
+    text-transform: uppercase;
 }
 
 .form-field select,
 .form-field input[type="file"] {
     width: 100%;
-    min-height: 48px;
-    padding: 11px 12px;
+    min-height: 56px;
     border: 1px solid var(--line);
-    border-radius: 2px;
+    border-radius: 12px;
+    background: var(--color-surface-elevated);
+    color: var(--ink);
+    font: 15px/1.5 var(--sans);
+    transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+}
+
+.select-control {
+    width: 100%;
+    position: relative;
+}
+
+.form-field select {
+    appearance: none;
+    padding: 13px 48px 13px 15px;
+    cursor: pointer;
+}
+
+.form-field select:hover,
+.form-field input[type="file"]:hover {
+    border-color: var(--color-accent-secondary);
+}
+
+.form-field select option {
+    background: var(--color-surface-elevated);
+    color: var(--ink);
+}
+
+.select-control svg {
+    width: 18px;
+    height: 18px;
+    position: absolute;
+    top: 50%;
+    right: 16px;
+    color: var(--ink-soft);
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+    transform: translateY(-50%);
+    pointer-events: none;
+    transition: color .18s ease;
+}
+
+.select-control:focus-within svg {
+    color: var(--color-accent-secondary);
+}
+
+.form-field select:focus-visible,
+.form-field input[type="file"]:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--color-accent-secondary) 35%, transparent);
+    outline-offset: 3px;
+    border-color: var(--color-accent-secondary);
+    box-shadow: 0 0 0 1px var(--color-accent-secondary);
+}
+
+.form-field input[type="file"] {
+    min-height: 76px;
+    padding: 12px;
+    border-style: dashed;
+    background:
+        linear-gradient(145deg, var(--color-surface-elevated), var(--paper));
+}
+
+.form-field input[type="file"]::file-selector-button {
+    min-height: 44px;
+    margin-inline-end: 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 9px 15px;
     background: var(--paper);
     color: var(--ink);
-    font: 13px/1.5 var(--sans);
+    cursor: pointer;
+    font: 750 12px/1 var(--sans);
+    transition: border-color .18s ease, background-color .18s ease;
+}
+
+.form-field input[type="file"]:hover::file-selector-button {
+    border-color: var(--ink);
+    background: var(--color-surface);
 }
 
 .file-input-wrap {
@@ -2312,6 +2391,7 @@ body {
 }
 
 .file-input-hint {
+    padding-inline: 4px;
     color: var(--ink-soft);
     font-size: 11px;
 }

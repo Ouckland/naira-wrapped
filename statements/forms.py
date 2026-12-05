@@ -16,6 +16,7 @@ class StatementUploadForm(forms.Form):
         label='Choose a statement file',
         widget=forms.ClearableFileInput(attrs={
             'accept': '.csv,.xlsx',
+            'aria-describedby': 'statement-file-hint',
         }),
     )
 

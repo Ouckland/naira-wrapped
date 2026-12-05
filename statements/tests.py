@@ -46,6 +46,14 @@ class GuestStatementUploadTests(TestCase):
             reverse('statements:confirm', kwargs={'pk': statement.pk}),
         )
 
+    def test_upload_form_controls_have_accessible_hints(self):
+        response = self.client.get(reverse('statements:upload'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'class="select-control"')
+        self.assertContains(response, 'aria-describedby="statement-file-hint"')
+        self.assertContains(response, 'id="statement-file-hint"')
+
     def test_guest_can_upload_view_and_delete_private_statement(self):
         upload_url = reverse('statements:upload')
         response = self.client.post(upload_url, {
