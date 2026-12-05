@@ -167,18 +167,29 @@ class WrappedStoryTests(TestCase):
         self.assertEqual(naira['top_category']['share_percent'], 63)
         self.assertEqual(naira['peak_month']['label'], 'January')
         self.assertEqual(naira['peak_month']['amount'], Decimal('500'))
-        self.assertEqual(naira['slide_count'], 7)
+        self.assertEqual(naira['largest_outflow']['amount'], Decimal('500'))
+        self.assertEqual(naira['largest_outflow']['date'], date(2025, 1, 5))
+        self.assertEqual(len(naira['monthly_trend']), 12)
+        self.assertEqual(naira['monthly_trend'][0]['money_in'], Decimal('1000'))
+        self.assertEqual(naira['monthly_trend'][0]['spending'], Decimal('500'))
+        self.assertEqual(naira['monthly_trend'][0]['money_in_height'], 100)
+        self.assertEqual(naira['monthly_trend'][0]['spending_height'], 50)
+        self.assertEqual(naira['monthly_trend'][1]['spending'], Decimal('300'))
+        self.assertEqual(naira['monthly_trend'][1]['spending_height'], 30)
+        self.assertEqual(naira['monthly_trend'][2]['spending_height'], 0)
+        self.assertEqual(naira['slide_count'], 10)
 
         dollars = stories[1]
         self.assertEqual(dollars['money_in'], Decimal('0.00'))
         self.assertEqual(dollars['spending'], Decimal('25'))
         self.assertEqual(dollars['currency'], 'USD')
-        self.assertEqual(dollars['slide_count'], 6)
+        self.assertEqual(dollars['slide_count'], 8)
 
         latest_year_story = build_wrapped_stories(guest_hash, 2026)[0]
         self.assertIsNone(latest_year_story['top_category'])
         self.assertIsNone(latest_year_story['peak_month'])
-        self.assertEqual(latest_year_story['slide_count'], 4)
+        self.assertIsNone(latest_year_story['largest_outflow'])
+        self.assertEqual(latest_year_story['slide_count'], 6)
 
         latest_response = self.client.get(reverse('wrapped:overview'))
         self.assertContains(latest_response, 'Your 2026 Wrapped')
@@ -193,6 +204,13 @@ class WrappedStoryTests(TestCase):
         self.assertContains(response, 'January')
         self.assertContains(response, 'From the statements you shared')
         self.assertNotContains(response, '7,000.00')
+        self.assertEqual(
+            response.content.count(b'data-wrapped-slide aria-labelledby='),
+            naira['slide_count'],
+        )
+        self.assertContains(response, 'data-wrapped-audio preload="none"')
+        self.assertContains(response, 'data-audio-play disabled')
+        self.assertContains(response, 'Your story works without audio.')
 
         anonymous_browser = self.client_class()
         empty_response = anonymous_browser.get(reverse('wrapped:overview'))

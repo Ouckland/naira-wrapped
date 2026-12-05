@@ -1,243 +1,242 @@
 const player = document.querySelector('[data-wrapped-player]');
 
-if (player) {
+if (player instanceof HTMLDialogElement) {
     const slides = Array.from(player.querySelectorAll('[data-wrapped-slide]'));
+    const startButton = document.querySelector('[data-wrapped-start]');
+    const exitButton = player.querySelector('[data-wrapped-exit]');
     const previousButton = player.querySelector('[data-wrapped-previous]');
     const nextButton = player.querySelector('[data-wrapped-next]');
     const nextLabel = player.querySelector('[data-wrapped-next-label]');
-    const nextIcon = player.querySelector('[data-wrapped-next-icon]');
     const progressTrack = player.querySelector('.wrapped-progress-track');
     const progressFill = player.querySelector('[data-wrapped-progress]');
     const status = player.querySelector('[data-wrapped-status]');
-    const audioButton = player.querySelector('[data-wrapped-audio]');
-    const audioStatus = player.querySelector('[data-wrapped-audio-status]');
-    const fullscreenButton = player.querySelector('[data-wrapped-fullscreen]');
     const slideNumbers = player.querySelectorAll('[data-wrapped-slide-index]');
-    let activeSlide = 0;
+    const slidesViewport = player.querySelector('[data-wrapped-slides]');
+    const audio = player.querySelector('[data-wrapped-audio]');
+    const audioPlayButton = player.querySelector('[data-audio-play]');
+    const audioMuteButton = player.querySelector('[data-audio-mute]');
+    const audioVolume = player.querySelector('[data-audio-volume]');
+    const audioStatus = player.querySelector('[data-wrapped-audio-status]');
+    const replayButton = player.querySelector('[data-wrapped-replay]');
+    const root = document.documentElement;
 
-    player.classList.add('is-enhanced');
+    if (
+        slides.length > 0
+        && startButton instanceof HTMLButtonElement
+        && exitButton instanceof HTMLButtonElement
+        && previousButton instanceof HTMLButtonElement
+        && nextButton instanceof HTMLButtonElement
+        && nextLabel instanceof HTMLElement
+        && progressTrack instanceof HTMLElement
+        && progressFill instanceof HTMLElement
+        && status instanceof HTMLElement
+        && slidesViewport instanceof HTMLElement
+        && audio instanceof HTMLAudioElement
+        && audioPlayButton instanceof HTMLButtonElement
+        && audioMuteButton instanceof HTMLButtonElement
+        && audioVolume instanceof HTMLInputElement
+        && audioStatus instanceof HTMLElement
+    ) {
+        let activeSlide = 0;
+        let wheelLockedUntil = 0;
+        let pointerStart = null;
 
-    const setSlide = (index) => {
-        activeSlide = Math.max(0, Math.min(index, slides.length - 1));
-        slides.forEach((slide, slideIndex) => {
-            const isActive = slideIndex === activeSlide;
-            slide.hidden = !isActive;
-            slide.classList.toggle('is-current', isActive);
-        });
+        player.classList.add('is-enhanced');
 
-        const slideCount = slides.length;
-        const slideNumber = activeSlide + 1;
-        const progress = (slideNumber / slideCount) * 100;
-        progressFill.style.transform = `scaleX(${progress / 100})`;
-        progressTrack.setAttribute('aria-valuemax', String(slideCount));
-        progressTrack.setAttribute('aria-valuenow', String(slideNumber));
-        status.textContent = `Slide ${slideNumber} of ${slideCount}`;
-        previousButton.disabled = slideNumber === 1;
-        nextLabel.textContent = slideNumber === slideCount ? 'Replay' : 'Next';
-        nextIcon.textContent = slideNumber === slideCount ? '↻' : '→';
-        nextButton.setAttribute(
-            'aria-label',
-            slideNumber === slideCount ? 'Replay story' : 'Next slide',
-        );
-        slideNumbers.forEach((number, numberIndex) => {
-            number.textContent = String(numberIndex + 1).padStart(2, '0');
-        });
-    };
+        const setSlide = (index) => {
+            activeSlide = Math.max(0, Math.min(index, slides.length - 1));
+            slides.forEach((slide, slideIndex) => {
+                const isActive = slideIndex === activeSlide;
+                slide.hidden = !isActive;
+                slide.classList.toggle('is-current', isActive);
+            });
 
-    previousButton.addEventListener('click', () => setSlide(activeSlide - 1));
-    nextButton.addEventListener('click', () => {
-        setSlide(activeSlide === slides.length - 1 ? 0 : activeSlide + 1);
-    });
+            const slideNumber = activeSlide + 1;
+            progressFill.style.transform = `scaleX(${slideNumber / slides.length})`;
+            progressTrack.setAttribute('aria-valuemax', String(slides.length));
+            progressTrack.setAttribute('aria-valuenow', String(slideNumber));
+            status.textContent = `Slide ${slideNumber} of ${slides.length}`;
+            previousButton.disabled = slideNumber === 1;
+            nextLabel.textContent = slideNumber === slides.length ? 'Replay' : 'Next';
+            nextButton.setAttribute(
+                'aria-label',
+                slideNumber === slides.length ? 'Replay story' : 'Next slide',
+            );
+            slideNumbers.forEach((number, numberIndex) => {
+                number.textContent = String(numberIndex + 1).padStart(2, '0');
+            });
+        };
 
-    if (fullscreenButton && typeof player.requestFullscreen === 'function') {
-        const fullscreenLabel = fullscreenButton.querySelector('span');
-        fullscreenButton.hidden = false;
-        fullscreenButton.addEventListener('click', async () => {
-            try {
-                if (document.fullscreenElement === player) {
-                    await document.exitFullscreen();
-                } else {
-                    await player.requestFullscreen();
-                }
-            } catch {
-                status.textContent = 'Full screen is unavailable. Continue with the slide controls.';
-            }
-        });
-        document.addEventListener('fullscreenchange', () => {
-            const isFullscreen = document.fullscreenElement === player;
-            fullscreenButton.setAttribute('aria-pressed', String(isFullscreen));
-            fullscreenLabel.textContent = isFullscreen ? 'Exit full screen' : 'Full screen';
-        });
-    }
+        const replay = () => {
+            setSlide(0);
+            nextButton.focus();
+        };
 
-    document.addEventListener('keydown', (event) => {
-        if (!player.isConnected || event.altKey || event.ctrlKey || event.metaKey) {
-            return;
-        }
-        if (event.target instanceof HTMLElement
-            && event.target.closest('input, select, textarea, [contenteditable="true"]')) {
-            return;
-        }
-        if (event.key === 'ArrowRight') {
-            event.preventDefault();
-            setSlide(activeSlide === slides.length - 1 ? 0 : activeSlide + 1);
-        } else if (event.key === 'ArrowLeft') {
-            event.preventDefault();
-            setSlide(activeSlide - 1);
-        }
-    });
-
-    const slideViewport = player.querySelector('[data-wrapped-slides]');
-    let pointerStart = null;
-    slideViewport.addEventListener('pointerdown', (event) => {
-        if (event.target instanceof HTMLElement && event.target.closest('a, button')) {
-            return;
-        }
-        pointerStart = { x: event.clientX, y: event.clientY };
-    });
-    slideViewport.addEventListener('pointerup', (event) => {
-        if (!pointerStart) {
-            return;
-        }
-        const deltaX = event.clientX - pointerStart.x;
-        const deltaY = event.clientY - pointerStart.y;
-        pointerStart = null;
-        if (Math.abs(deltaX) < 55 || Math.abs(deltaX) < Math.abs(deltaY)) {
-            return;
-        }
-        setSlide(activeSlide + (deltaX < 0 ? 1 : -1));
-    });
-    slideViewport.addEventListener('pointercancel', () => {
-        pointerStart = null;
-    });
-
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    let audioContext = null;
-    let audioTimer = null;
-    let chordIndex = 0;
-    const chords = [
-        [110, 164.81, 220],
-        [98, 146.83, 196],
-        [130.81, 164.81, 196],
-        [87.31, 130.81, 174.61],
-    ];
-
-    const setAudioState = (isPlaying, message) => {
-        audioButton.setAttribute('aria-pressed', String(isPlaying));
-        audioButton.querySelector('span').textContent = isPlaying
-            ? 'Pause ambient score'
-            : 'Play ambient score';
-        audioStatus.textContent = message;
-    };
-
-    const playVoice = (frequency, startAt, duration, volume, waveform) => {
-        const oscillator = audioContext.createOscillator();
-        const gain = audioContext.createGain();
-        oscillator.type = waveform;
-        oscillator.frequency.value = frequency;
-        gain.gain.setValueAtTime(0.0001, startAt);
-        gain.gain.exponentialRampToValueAtTime(volume, startAt + 0.35);
-        gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
-        oscillator.connect(gain);
-        gain.connect(audioContext.destination);
-        oscillator.start(startAt);
-        oscillator.stop(startAt + duration + 0.05);
-        oscillator.addEventListener('ended', () => {
-            oscillator.disconnect();
-            gain.disconnect();
-        }, { once: true });
-    };
-
-    const playChord = () => {
-        if (!audioContext || audioContext.state !== 'running') {
-            return;
-        }
-        const chord = chords[chordIndex % chords.length];
-        const startAt = audioContext.currentTime + 0.04;
-        chord.forEach((frequency, index) => {
-            playVoice(frequency, startAt, 3.5, index === 0 ? 0.045 : 0.025, 'sine');
-        });
-        [chord[2] * 2, chord[1] * 2, chord[0] * 2, chord[1] * 2].forEach(
-            (frequency, noteIndex) => {
-                playVoice(
-                    frequency,
-                    startAt + 0.55 + noteIndex * 0.62,
-                    0.75,
-                    0.012,
-                    'sine',
-                );
-            },
-        );
-        chordIndex += 1;
-        audioTimer = window.setTimeout(playChord, 4000);
-    };
-
-    const stopAudio = async () => {
-        if (audioTimer !== null) {
-            window.clearTimeout(audioTimer);
-            audioTimer = null;
-        }
-        const contextToClose = audioContext;
-        if (contextToClose && contextToClose.state !== 'closed') {
-            await contextToClose.close();
-        }
-        audioContext = null;
-        setAudioState(false, 'Ambient score is off.');
-    };
-
-    if (!AudioContextClass) {
-        audioButton.disabled = true;
-        audioStatus.textContent = 'Ambient score is not supported in this browser.';
-    } else {
-        audioButton.addEventListener('click', async () => {
-            if (audioContext) {
-                try {
-                    await stopAudio();
-                } catch (error) {
-                    audioStatus.textContent = 'The ambient score could not be stopped.';
-                }
+        const closePlayer = () => {
+            if (!player.open) {
                 return;
             }
+            player.close();
+        };
 
+        startButton.addEventListener('click', () => {
+            setSlide(0);
             try {
-                audioContext = new AudioContextClass();
-                await audioContext.resume();
-                chordIndex = 0;
-                setAudioState(true, 'Ambient score is playing. Use the button to pause.');
-                playChord();
+                player.showModal();
+                root.classList.add('wrapped-open');
+                nextButton.focus();
             } catch (error) {
-                const failedContext = audioContext;
-                let cleanupFailed = false;
-                if (failedContext && failedContext.state !== 'closed') {
-                    try {
-                        await failedContext.close();
-                    } catch {
-                        cleanupFailed = true;
-                        audioStatus.textContent = 'The ambient score could not start or be stopped.';
-                    }
-                }
-                audioContext = null;
-                if (!cleanupFailed) {
-                    setAudioState(false, 'The ambient score could not start. Try again.');
-                }
+                root.classList.remove('wrapped-open');
+                status.textContent = 'The story could not be opened. Please reload and try again.';
+                console.error('Naira Wrapped could not open the story dialog.', error);
             }
         });
+
+        exitButton.addEventListener('click', closePlayer);
+        previousButton.addEventListener('click', () => setSlide(activeSlide - 1));
+        nextButton.addEventListener('click', () => {
+            if (activeSlide === slides.length - 1) {
+                replay();
+            } else {
+                setSlide(activeSlide + 1);
+            }
+        });
+        if (replayButton instanceof HTMLButtonElement) {
+            replayButton.addEventListener('click', replay);
+        }
+
+        player.addEventListener('close', () => {
+            root.classList.remove('wrapped-open');
+            audio.pause();
+            startButton.focus();
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (!player.open || event.altKey || event.ctrlKey || event.metaKey) {
+                return;
+            }
+            if (
+                event.target instanceof HTMLElement
+                && event.target.closest('input, select, textarea, [contenteditable="true"]')
+            ) {
+                return;
+            }
+            if (event.key === 'ArrowDown' || event.key === 'PageDown') {
+                event.preventDefault();
+                setSlide(activeSlide + 1);
+            } else if (event.key === 'ArrowUp' || event.key === 'PageUp') {
+                event.preventDefault();
+                setSlide(activeSlide - 1);
+            }
+        });
+
+        player.addEventListener('wheel', (event) => {
+            if (
+                !player.open
+                || Math.abs(event.deltaY) < 30
+                || Date.now() < wheelLockedUntil
+                || (event.target instanceof HTMLElement && event.target.closest('input[type="range"]'))
+            ) {
+                return;
+            }
+            event.preventDefault();
+            wheelLockedUntil = Date.now() + 650;
+            setSlide(activeSlide + (event.deltaY > 0 ? 1 : -1));
+        }, { passive: false });
+
+        slidesViewport.addEventListener('pointerdown', (event) => {
+            if (event.target instanceof HTMLElement && event.target.closest('a, button')) {
+                return;
+            }
+            pointerStart = { x: event.clientX, y: event.clientY };
+        });
+        slidesViewport.addEventListener('pointerup', (event) => {
+            if (!pointerStart) {
+                return;
+            }
+            const deltaY = event.clientY - pointerStart.y;
+            const deltaX = event.clientX - pointerStart.x;
+            pointerStart = null;
+            if (Math.abs(deltaY) < 55 || Math.abs(deltaY) < Math.abs(deltaX)) {
+                return;
+            }
+            setSlide(activeSlide + (deltaY < 0 ? 1 : -1));
+        });
+        slidesViewport.addEventListener('pointercancel', () => {
+            pointerStart = null;
+        });
+
+        const hasAudioSource = Boolean(
+            audio.getAttribute('src')
+            || audio.querySelector('source[src]'),
+        );
+        if (hasAudioSource) {
+            audio.loop = true;
+            audio.volume = Number(audioVolume.value);
+            audioPlayButton.disabled = false;
+            audioMuteButton.disabled = false;
+            audioVolume.disabled = false;
+            audioStatus.textContent = 'Soundtrack ready. Start it when you are ready; it continues between slides.';
+
+            audioPlayButton.addEventListener('click', async () => {
+                if (audio.paused) {
+                    try {
+                        await audio.play();
+                    } catch (error) {
+                        audioStatus.textContent = 'The soundtrack could not be played. Try again or continue without audio.';
+                        console.error('Naira Wrapped soundtrack playback failed.', error);
+                    }
+                } else {
+                    audio.pause();
+                }
+            });
+            audio.addEventListener('play', () => {
+                audioPlayButton.setAttribute('aria-pressed', 'true');
+                audioPlayButton.setAttribute('aria-label', 'Pause soundtrack');
+                audioPlayButton.querySelector('span').textContent = 'Pause music';
+                audioStatus.textContent = 'Soundtrack playing. It continues between slides.';
+            });
+            audio.addEventListener('pause', () => {
+                audioPlayButton.setAttribute('aria-pressed', 'false');
+                audioPlayButton.setAttribute('aria-label', 'Play soundtrack');
+                audioPlayButton.querySelector('span').textContent = 'Play music';
+                if (!audio.ended) {
+                    audioStatus.textContent = 'Soundtrack paused.';
+                }
+            });
+            audio.addEventListener('error', () => {
+                audioStatus.textContent = 'The soundtrack could not be loaded. Continue with your story without audio.';
+            });
+            audioMuteButton.addEventListener('click', () => {
+                audio.muted = !audio.muted;
+                audioMuteButton.setAttribute('aria-pressed', String(audio.muted));
+                audioMuteButton.textContent = audio.muted ? 'Unmute' : 'Mute';
+                audioMuteButton.setAttribute(
+                    'aria-label',
+                    audio.muted ? 'Unmute soundtrack' : 'Mute soundtrack',
+                );
+            });
+            audioVolume.addEventListener('input', () => {
+                audio.volume = Number(audioVolume.value);
+                if (audio.volume > 0 && audio.muted) {
+                    audio.muted = false;
+                    audioMuteButton.setAttribute('aria-pressed', 'false');
+                    audioMuteButton.textContent = 'Mute';
+                }
+            });
+        } else {
+            audioPlayButton.disabled = true;
+            audioMuteButton.disabled = true;
+            audioVolume.disabled = true;
+            audioStatus.textContent = 'The original Afrobeats-inspired soundtrack is not available yet. Your story works without audio.';
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && !audio.paused) {
+                audio.pause();
+            }
+        });
+
+        setSlide(0);
     }
-
-    document.addEventListener('visibilitychange', () => {
-        if (document.hidden && audioContext) {
-            stopAudio().catch(() => {
-                audioStatus.textContent = 'The ambient score could not be stopped.';
-            });
-        }
-    });
-    window.addEventListener('pagehide', () => {
-        if (audioContext) {
-            stopAudio().catch(() => {
-                audioStatus.textContent = 'The ambient score could not be stopped.';
-            });
-        }
-    });
-
-    setSlide(0);
 }

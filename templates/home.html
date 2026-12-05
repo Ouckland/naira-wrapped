@@ -13,24 +13,7 @@
         <span class="menu-toggle-lines" aria-hidden="true"></span>
     </button>
     <nav class="site-nav" id="primary-navigation" aria-label="Main navigation">
-        <details class="nav-palette" data-palette-navigation>
-            <summary aria-label="Choose a color palette" title="Choose a color palette">
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                    <path d="M12 3.5a8.5 8.5 0 1 0 0 17h1.2a2 2 0 0 0 1.4-3.4 1.5 1.5 0 0 1 1.1-2.6H18a3 3 0 0 0 3-3c0-4.4-4-8-9-8Z"></path>
-                    <circle cx="7.5" cy="11" r="1"></circle>
-                    <circle cx="10" cy="7.5" r="1"></circle>
-                    <circle cx="15" cy="8" r="1"></circle>
-                </svg>
-            </summary>
-            <div class="nav-palette-menu" role="group" aria-label="Choose a story palette">
-                <button class="nav-palette-option" type="button" data-theme-choice="paper" aria-pressed="true"><span class="theme-swatch swatch-paper" aria-hidden="true"></span>Paper</button>
-                <button class="nav-palette-option" type="button" data-theme-choice="lagoon" aria-pressed="false"><span class="theme-swatch swatch-lagoon" aria-hidden="true"></span>Lagoon</button>
-                <button class="nav-palette-option" type="button" data-theme-choice="orchid" aria-pressed="false"><span class="theme-swatch swatch-orchid" aria-hidden="true"></span>Orchid</button>
-                <button class="nav-palette-option" type="button" data-theme-choice="citrus" aria-pressed="false"><span class="theme-swatch swatch-citrus" aria-hidden="true"></span>Citrus</button>
-                <button class="nav-palette-option" type="button" data-theme-choice="night" aria-pressed="false"><span class="theme-swatch swatch-night" aria-hidden="true"></span>Night shift</button>
-                <button class="nav-palette-option" type="button" data-theme-choice="coast" aria-pressed="false"><span class="theme-swatch swatch-coast" aria-hidden="true"></span>Coast</button>
-            </div>
-        </details>
+        {% include "partials/theme_selector.html" %}
         <a href="#story">The experience</a>
         <a href="#privacy">Your privacy</a>
         <a class="nav-cta" href="{% url 'statements:upload' %}">Start with a statement <span aria-hidden="true">↗</span></a>
@@ -83,28 +66,6 @@
                     <h2 id="story-title">Every year has a story.<br><em>Here's how it could feel.</em></h2>
                 </div>
                 <p class="story-intro-note">Choose a palette, then scroll through a little preview. The colors shift with each chapter—your choice stays yours.</p>
-            </div>
-
-            <div class="theme-picker" role="group" aria-label="Choose a story palette">
-                <button class="theme-option" type="button" data-theme-choice="paper" aria-pressed="true">
-                    <span class="theme-swatch swatch-paper" aria-hidden="true"></span><span>Paper</span>
-                </button>
-                <button class="theme-option" type="button" data-theme-choice="lagoon" aria-pressed="false">
-                    <span class="theme-swatch swatch-lagoon" aria-hidden="true"></span><span>Lagoon</span>
-                </button>
-                <button class="theme-option" type="button" data-theme-choice="orchid" aria-pressed="false">
-                    <span class="theme-swatch swatch-orchid" aria-hidden="true"></span><span>Orchid</span>
-                </button>
-                <button class="theme-option" type="button" data-theme-choice="citrus" aria-pressed="false">
-                    <span class="theme-swatch swatch-citrus" aria-hidden="true"></span><span>Citrus</span>
-                </button>
-                <button class="theme-option" type="button" data-theme-choice="night" aria-pressed="false">
-                    <span class="theme-swatch swatch-night" aria-hidden="true"></span><span>Night shift</span>
-                </button>
-                <button class="theme-option" type="button" data-theme-choice="coast" aria-pressed="false">
-                    <span class="theme-swatch swatch-coast" aria-hidden="true"></span><span>Coast</span>
-                </button>
-                <span class="visually-hidden" data-theme-announcement aria-live="polite"></span>
             </div>
 
             <section class="manifesto-scroll" data-scroll-words aria-label="A thought about your year in money">

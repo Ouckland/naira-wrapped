@@ -73,12 +73,14 @@ class GuestStatementUploadTests(TestCase):
         )
         self.assertEqual(unravel_response.status_code, 200)
         self.assertIn('no-store', unravel_response['Cache-Control'])
+        self.assertContains(unravel_response, 'data-theme-selector')
         with self.assertRaises(ValueError):
             statement.uploaded_file.url
 
         detail_url = reverse('statements:detail', kwargs={'pk': statement.pk})
         detail_response = self.client.get(detail_url)
         self.assertEqual(detail_response.status_code, 200)
+        self.assertContains(detail_response, 'data-theme-selector')
         self.assertContains(detail_response, 'wallet-export.csv')
         self.assertNotContains(detail_response, statement.uploaded_file.name)
         private_file_url = f'/_private-statement-files/{statement.uploaded_file.name}'

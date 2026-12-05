@@ -10,6 +10,7 @@
         <strong>naira wrapped</strong>
     </a>
     <nav class="site-nav" aria-label="Main navigation">
+        {% include "partials/theme_selector.html" %}
         <a href="{% url 'wrapped:overview' %}">Make your Wrapped</a>
         <a href="{% url 'statements:upload' %}">Upload another</a>
         <a href="{% url 'home' %}">Back to home</a>

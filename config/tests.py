@@ -13,11 +13,27 @@ class PublicLandingPageTests(TestCase):
     def test_homepage_has_a_selectable_palette_and_scroll_story(self):
         response = self.client.get(reverse('home'))
         content = response.content
-        self.assertContains(response, 'data-palette-navigation')
-        self.assertContains(response, 'aria-label="Choose a color palette"')
+        self.assertContains(response, 'data-theme-selector')
+        self.assertContains(response, 'aria-label="Choose a color theme"')
         for palette in (b'paper', b'lagoon', b'orchid', b'citrus', b'night', b'coast'):
-            self.assertEqual(content.count(b'data-theme-choice="' + palette + b'"'), 2)
+            self.assertEqual(content.count(b'data-theme-choice="' + palette + b'"'), 1)
 
         self.assertContains(response, 'data-story-scroll')
         self.assertEqual(content.count(b'data-story-chapter='), 3)
         self.assertEqual(content.count(b'data-scroll-word>'), 16)
+
+    def test_guest_pages_share_the_theme_palette(self):
+        urls = (
+            reverse('analytics:overview'),
+            reverse('statements:upload'),
+            reverse('wrapped:overview'),
+        )
+        for url in urls:
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertEqual(response.status_code, 200)
+                for palette in (b'paper', b'lagoon', b'orchid', b'citrus', b'night', b'coast'):
+                    self.assertEqual(
+                        response.content.count(b'data-theme-choice="' + palette + b'"'),
+                        1,
+                    )

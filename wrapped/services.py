@@ -11,6 +11,13 @@ from transactions.models import Transaction
 ZERO = Decimal('0.00')
 
 
+def _bar_height(amount, maximum):
+    if amount <= ZERO or maximum <= ZERO:
+        return 0
+    percentage = (amount * 100 / maximum).quantize(Decimal('1'))
+    return max(2, min(100, int(percentage)))
+
+
 def _eligible_transactions(guest_session_hash):
     if not guest_session_hash:
         return Transaction.objects.none()
@@ -142,35 +149,85 @@ def _currency_story(transactions, year, currency):
             'share_percent': int(share),
         }
 
-    monthly_rows = currency_transactions.exclude(
+    monthly_rows = list(currency_transactions.exclude(
         category=Transaction.Category.TRANSFERS,
     ).annotate(
         month=TruncMonth('transaction_date', tzinfo=local_timezone),
     ).values(
         'month',
     ).annotate(
+        money_in=Sum(
+            'amount',
+            filter=Q(direction=Transaction.Direction.CREDIT),
+            default=ZERO,
+        ),
         spending=Sum(
             'amount',
             filter=Q(direction=Transaction.Direction.DEBIT),
             default=ZERO,
         ),
-    ).order_by('month')
-    months_by_number = {
-        row['month'].month: row['spending']
-        for row in monthly_rows
-    }
+    ).order_by('month'))
+    months_by_number = {row['month'].month: row for row in monthly_rows}
     peak_month = None
-    if any(amount > ZERO for amount in months_by_number.values()):
+    if any(row['spending'] > ZERO for row in months_by_number.values()):
         peak_month_number = max(
             months_by_number,
-            key=lambda month_number: (months_by_number[month_number], -month_number),
+            key=lambda month_number: (
+                months_by_number[month_number]['spending'],
+                -month_number,
+            ),
         )
-        peak_amount = months_by_number[peak_month_number]
+        peak_amount = months_by_number[peak_month_number]['spending']
         peak_month = {
             'number': peak_month_number,
             'label': date(year, peak_month_number, 1).strftime('%B'),
             'amount': peak_amount,
             'amount_display': f'{peak_amount:,.2f}',
+        }
+
+    monthly_maximum = max(
+        (
+            max(row['money_in'], row['spending'])
+            for row in monthly_rows
+        ),
+        default=ZERO,
+    )
+    monthly_trend = []
+    if monthly_rows:
+        for month_number in range(1, 13):
+            row = months_by_number.get(month_number, {})
+            money_in = row.get('money_in', ZERO)
+            spending = row.get('spending', ZERO)
+            monthly_trend.append({
+                'label': date(year, month_number, 1).strftime('%b'),
+                'money_in': money_in,
+                'money_in_display': f'{money_in:,.2f}',
+                'money_in_height': _bar_height(money_in, monthly_maximum),
+                'spending': spending,
+                'spending_display': f'{spending:,.2f}',
+                'spending_height': _bar_height(spending, monthly_maximum),
+            })
+
+    largest_transaction = (
+        currency_transactions.filter(
+            direction=Transaction.Direction.DEBIT,
+            amount__gt=ZERO,
+        ).exclude(
+            category=Transaction.Category.TRANSFERS,
+        ).order_by(
+            '-amount',
+            'transaction_date',
+            'pk',
+        ).first()
+    )
+    largest_outflow = None
+    if largest_transaction:
+        largest_outflow = {
+            'amount': largest_transaction.amount,
+            'amount_display': f'{largest_transaction.amount:,.2f}',
+            'date': timezone.localtime(
+                largest_transaction.transaction_date,
+            ).date(),
         }
 
     first_transaction = totals['first_transaction']
@@ -185,7 +242,15 @@ def _currency_story(transactions, year, currency):
     )
 
     has_transfers = bool(totals['transfer_in'] or totals['transfer_out'])
-    slide_count = 4 + bool(top_category) + bool(peak_month) + has_transfers
+    slide_count = (
+        4
+        + bool(totals['money_in'])
+        + bool(totals['spending'])
+        + bool(monthly_trend)
+        + bool(top_category)
+        + bool(largest_outflow)
+        + has_transfers
+    )
     return {
         'year': year,
         'currency': currency,
@@ -203,8 +268,10 @@ def _currency_story(transactions, year, currency):
         'active_days': totals['active_days'],
         'active_months': totals['active_months'],
         'period': period,
+        'monthly_trend': monthly_trend,
         'top_category': top_category,
         'peak_month': peak_month,
+        'largest_outflow': largest_outflow,
         'slide_count': slide_count,
     }
 

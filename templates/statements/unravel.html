@@ -8,10 +8,13 @@
 
 {% block body %}
 <main class="unravel-page">
-    <a class="unravel-brand" href="{% url 'home' %}" aria-label="Naira Wrapped home">
-        <span aria-hidden="true">NW</span>
-        <strong>naira wrapped</strong>
-    </a>
+    <div class="unravel-topbar">
+        <a class="unravel-brand" href="{% url 'home' %}" aria-label="Naira Wrapped home">
+            <span aria-hidden="true">NW</span>
+            <strong>naira wrapped</strong>
+        </a>
+        {% include "partials/theme_selector.html" %}
+    </div>
     <section class="unravel-stage" aria-labelledby="unravel-title">
         <div class="unravel-art" aria-hidden="true">
             <span class="unravel-ring unravel-ring-one"></span>

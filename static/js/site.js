@@ -56,34 +56,6 @@ if (reducedMotion || !('IntersectionObserver' in window)) {
     revealElements.forEach((element) => revealObserver.observe(element));
 }
 
-const themeButtons = document.querySelectorAll('[data-theme-choice]');
-const themeAnnouncement = document.querySelector('[data-theme-announcement]');
-
-themeButtons.forEach((button) => {
-    button.addEventListener('click', () => {
-        const selectedTheme = button.dataset.themeChoice;
-        if (!selectedTheme) {
-            return;
-        }
-
-        document.documentElement.dataset.theme = selectedTheme;
-        themeButtons.forEach((themeButton) => {
-            themeButton.setAttribute('aria-pressed', String(themeButton.dataset.themeChoice === selectedTheme));
-        });
-
-        if (themeAnnouncement) {
-            const themeName = button.textContent.trim();
-            themeAnnouncement.textContent = `${themeName} palette selected.`;
-        }
-
-        const paletteDetails = button.closest('[data-palette-navigation]');
-        if (paletteDetails) {
-            paletteDetails.open = false;
-            paletteDetails.querySelector('summary').focus();
-        }
-    });
-});
-
 const storyLayout = document.querySelector('.story-layout');
 const storyChapters = Array.from(document.querySelectorAll('[data-story-chapter]'));
 
