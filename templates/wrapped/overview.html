@@ -57,7 +57,10 @@
             <section class="wrapped-experience" aria-label="{{ story.year }} {{ story.currency }} story">
                 <div class="wrapped-player-heading">
                     <p class="eyebrow">{{ story.currency }} <span class="eyebrow-divider">/</span> {{ story.year }}</p>
-                    <a href="{% url 'analytics:overview' %}">View your full snapshot <span aria-hidden="true">↗</span></a>
+                    <div class="wrapped-player-actions">
+                        <button class="wrapped-fullscreen-control" type="button" data-wrapped-fullscreen hidden>⛶ <span>Full screen</span></button>
+                        <a href="{% url 'analytics:overview' %}">View your full snapshot <span aria-hidden="true">↗</span></a>
+                    </div>
                 </div>
 
                 <div class="wrapped-player" data-wrapped-player>
@@ -179,7 +182,7 @@
         <section class="wrapped-empty" aria-labelledby="wrapped-empty-heading">
             <p class="eyebrow">Nothing to wrap yet</p>
             <h2 id="wrapped-empty-heading">Your story starts<br><em>with a statement.</em></h2>
-            <p>Confirm a statement import to build a private story from the transactions you shared.</p>
+            <p>Upload a statement to build a private story from the readable transactions you shared.</p>
             <a class="button button-dark" href="{% url 'statements:upload' %}">Upload a statement <span aria-hidden="true">↗</span></a>
         </section>
     {% endif %}

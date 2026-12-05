@@ -11,6 +11,7 @@ if (player) {
     const status = player.querySelector('[data-wrapped-status]');
     const audioButton = player.querySelector('[data-wrapped-audio]');
     const audioStatus = player.querySelector('[data-wrapped-audio-status]');
+    const fullscreenButton = player.querySelector('[data-wrapped-fullscreen]');
     const slideNumbers = player.querySelectorAll('[data-wrapped-slide-index]');
     let activeSlide = 0;
 
@@ -47,6 +48,27 @@ if (player) {
     nextButton.addEventListener('click', () => {
         setSlide(activeSlide === slides.length - 1 ? 0 : activeSlide + 1);
     });
+
+    if (fullscreenButton && typeof player.requestFullscreen === 'function') {
+        const fullscreenLabel = fullscreenButton.querySelector('span');
+        fullscreenButton.hidden = false;
+        fullscreenButton.addEventListener('click', async () => {
+            try {
+                if (document.fullscreenElement === player) {
+                    await document.exitFullscreen();
+                } else {
+                    await player.requestFullscreen();
+                }
+            } catch {
+                status.textContent = 'Full screen is unavailable. Continue with the slide controls.';
+            }
+        });
+        document.addEventListener('fullscreenchange', () => {
+            const isFullscreen = document.fullscreenElement === player;
+            fullscreenButton.setAttribute('aria-pressed', String(isFullscreen));
+            fullscreenLabel.textContent = isFullscreen ? 'Exit full screen' : 'Full screen';
+        });
+    }
 
     document.addEventListener('keydown', (event) => {
         if (!player.isConnected || event.altKey || event.ctrlKey || event.metaKey) {

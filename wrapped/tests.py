@@ -42,7 +42,7 @@ class WrappedStoryTests(TestCase):
             ),
         })
         statement = StatementImport.objects.get(
-            pk=response['Location'].strip('/').split('/')[-1],
+            pk=response['Location'].strip('/').split('/')[-2],
         )
         process_statement(statement)
         confirm_statement(statement)

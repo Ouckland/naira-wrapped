@@ -49,14 +49,14 @@
                 {% for error in form.statement_file.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
             </div>
 
-            <p class="form-privacy-note">Your file is stored privately for up to 30 days and linked to this browser session. You can delete it and its transaction data at any time. Upload limit: {{ max_upload_size_mb }} MB.</p>
+            <p class="form-privacy-note">Your file is stored privately for up to 30 days and linked to this browser session. We’ll read and add valid rows automatically, then show your snapshot. You can review or delete the import later. Upload limit: {{ max_upload_size_mb }} MB.</p>
             <button class="button button-dark" type="submit">Upload statement <span aria-hidden="true">↗</span></button>
         </form>
 
         <aside class="upload-next-step">
-            <span class="next-step-index">01 / 02</span>
+            <span class="next-step-index">01 / 01</span>
             <h2>First, the file.<br><em>Then, your story.</em></h2>
-            <p>We will read CSV and Excel files into a private preview. Check every row before confirming. Provider-specific export formats are not yet verified.</p>
+            <p>We’ll privately read your statement, skip rows we can’t understand, and bring you to your snapshot. You can review the imported rows afterward.</p>
         </aside>
     </section>
 </main>

@@ -17,6 +17,13 @@
 </header>
 
 <main class="insights-page page-width">
+    {% if messages %}
+        <div class="form-messages insights-messages" aria-live="polite">
+            {% for message in messages %}
+                <p class="{{ message.tags }}">{{ message }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
     <section class="insights-intro" aria-labelledby="insights-title">
         <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true">✳</span> Your numbers <span class="eyebrow-divider">/</span> guest insights</p>
         <h1 id="insights-title">A little clarity<br><em>in your money.</em></h1>

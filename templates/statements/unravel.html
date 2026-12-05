@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Unravelling your story — Naira Wrapped{% endblock %}
+{% block description %}Your statement is being read privately to prepare your Naira Wrapped snapshot.{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block extra_scripts %}<script src="{% static 'js/unravel.js' %}" defer></script>{% endblock %}
+
+{% block body %}
+<main class="unravel-page">
+    <a class="unravel-brand" href="{% url 'home' %}" aria-label="Naira Wrapped home">
+        <span aria-hidden="true">NW</span>
+        <strong>naira wrapped</strong>
+    </a>
+    <section class="unravel-stage" aria-labelledby="unravel-title">
+        <div class="unravel-art" aria-hidden="true">
+            <span class="unravel-ring unravel-ring-one"></span>
+            <span class="unravel-ring unravel-ring-two"></span>
+            <span class="unravel-ring unravel-ring-three"></span>
+            <span class="unravel-star unravel-star-one">✳</span>
+            <span class="unravel-star unravel-star-two">✦</span>
+            <span class="unravel-star unravel-star-three">✳</span>
+        </div>
+        <div class="unravel-copy">
+            <p class="unravel-kicker">A PERSONAL YEARBOOK <span>/</span> {{ statement.get_institution_display }}</p>
+            <h1 id="unravel-title">Your story is<br><em>unravelling.</em></h1>
+            <p class="unravel-status" data-unravel-status role="status" aria-live="polite">
+                Finding the shape of your year.
+            </p>
+            <div class="unravel-meter" aria-hidden="true"><span></span></div>
+            <p class="unravel-note">We’re reading this file privately. It can take a little while; keep this page open.</p>
+            <form method="post" action="{% url 'statements:process' statement.pk %}" data-unravel-form>
+                {% csrf_token %}
+                <input type="hidden" name="auto_confirm" value="1">
+                <button class="unravel-fallback" type="submit">Start unravelling <span aria-hidden="true">↗</span></button>
+            </form>
+            <p class="unravel-error" data-unravel-error role="alert" hidden>
+                We couldn’t finish just now. You can try again or open the import status.
+                <a href="{% url 'statements:detail' statement.pk %}">Open import status</a>
+            </p>
+        </div>
+    </section>
+    <p class="unravel-privacy">Only confirmed, readable rows are included. You can delete the statement and its data at any time.</p>
+</main>
+{% endblock %}

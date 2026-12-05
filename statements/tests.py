@@ -33,7 +33,7 @@ class GuestStatementUploadTests(TestCase):
         })
         self.assertEqual(response.status_code, 302)
         return StatementImport.objects.get(
-            pk=response['Location'].strip('/').split('/')[-1],
+            pk=response['Location'].strip('/').split('/')[-2],
         )
 
     def process(self, statement):
@@ -60,7 +60,7 @@ class GuestStatementUploadTests(TestCase):
         statement = StatementImport.objects.get()
         self.assertRedirects(
             response,
-            reverse('statements:detail', kwargs={'pk': statement.pk}),
+            reverse('statements:unravel', kwargs={'pk': statement.pk}),
         )
         self.assertEqual(statement.status, StatementImport.Status.UPLOADED)
         self.assertEqual(statement.institution, StatementImport.Institution.OPAY)
@@ -68,6 +68,11 @@ class GuestStatementUploadTests(TestCase):
         self.assertEqual(statement.size_bytes, len(b'date,amount,description\n2025-01-01,500,Transfer\n'))
         self.assertTrue(statement.uploaded_file.storage.exists(statement.uploaded_file.name))
         self.assertNotEqual(statement.guest_session_hash, self.client.session.session_key)
+        unravel_response = self.client.get(
+            reverse('statements:unravel', kwargs={'pk': statement.pk}),
+        )
+        self.assertEqual(unravel_response.status_code, 200)
+        self.assertIn('no-store', unravel_response['Cache-Control'])
         with self.assertRaises(ValueError):
             statement.uploaded_file.url
 
@@ -169,6 +174,74 @@ class GuestStatementUploadTests(TestCase):
         statement.uploaded_file.delete(save=False)
         statement.delete()
         self.assertFalse(Transaction.objects.filter(pk=transaction.pk).exists())
+
+    def test_upload_unravels_then_auto_confirms_valid_rows_and_shows_analytics(self):
+        statement = self.upload_csv(
+            'date,description,amount,direction\n'
+            '2025-01-01,Bus fare,500,debit\n'
+            '2025-01-02,,200,debit\n'
+        )
+
+        response = self.client.post(
+            reverse('statements:process', kwargs={'pk': statement.pk}),
+            {'auto_confirm': '1'},
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json()['redirect_url'],
+            reverse('analytics:overview'),
+        )
+        statement.refresh_from_db()
+        self.assertEqual(statement.status, StatementImport.Status.IMPORTED)
+        self.assertEqual(statement.imported_transaction_count, 1)
+        self.assertEqual(statement.rejected_row_count, 1)
+        transaction = Transaction.objects.get(statement=statement)
+        self.assertTrue(transaction.is_confirmed)
+        analytics_response = self.client.get(reverse('analytics:overview'))
+        self.assertContains(analytics_response, '1 statement row could not be read')
+        self.assertContains(
+            analytics_response,
+            reverse('statements:detail', kwargs={'pk': statement.pk}),
+        )
+
+    def test_unravel_and_statement_details_are_private_to_the_uploading_guest(self):
+        statement = self.upload_csv(
+            'date,description,amount,direction\n'
+            '2025-01-01,Bus fare,500,debit\n'
+        )
+        another_browser = self.client_class()
+
+        self.assertEqual(
+            another_browser.get(
+                reverse('statements:unravel', kwargs={'pk': statement.pk}),
+            ).status_code,
+            404,
+        )
+
+    def test_auto_unravel_routes_unreadable_statement_to_errors(self):
+        statement = self.upload_csv('Memo,Value\nLunch,500\n')
+
+        response = self.client.post(
+            reverse('statements:process', kwargs={'pk': statement.pk}),
+            {'auto_confirm': '1'},
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest',
+        )
+
+        statement.refresh_from_db()
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(
+            response.json()['redirect_url'],
+            reverse('statements:detail', kwargs={'pk': statement.pk}),
+        )
+        self.assertEqual(statement.status, StatementImport.Status.FAILED)
+        self.assertFalse(
+            Transaction.objects.filter(
+                statement=statement,
+                is_confirmed=True,
+            ).exists(),
+        )
 
     def test_preview_keeps_valid_rows_and_reports_rejected_rows(self):
         statement = self.upload_csv(
@@ -359,7 +432,7 @@ class GuestStatementUploadTests(TestCase):
             ),
         })
         statement = StatementImport.objects.get(
-            pk=statement_response['Location'].strip('/').split('/')[-1],
+            pk=statement_response['Location'].strip('/').split('/')[-2],
         )
 
         self.process(statement)
@@ -418,7 +491,7 @@ class GuestStatementUploadTests(TestCase):
             ),
         })
         statement = StatementImport.objects.get(
-            pk=upload_response['Location'].strip('/').split('/')[-1],
+            pk=upload_response['Location'].strip('/').split('/')[-2],
         )
 
         self.process(statement)

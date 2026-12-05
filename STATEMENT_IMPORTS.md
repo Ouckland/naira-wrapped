@@ -17,12 +17,15 @@ layouts as verified.
 ## Review and deduplication
 
 Import statuses are `uploaded`, `processing`, `preview`, `imported`, and
-`failed`. Parsing creates unconfirmed transaction rows. The guest must confirm
-the preview before the rows become imported data. Rows with a matching
-reference, transaction date, amount, direction, and currency in an earlier
-confirmed import from the same guest and institution are marked as likely
-duplicates and excluded from confirmation. Rows without references are never
-automatically marked as duplicates.
+`failed`. The standard guest upload flow parses the statement and automatically
+confirms valid, non-duplicate rows before opening the financial snapshot.
+Unparseable rows are skipped and reported with a link to review the import.
+If no valid transactions can be read, the import details show the parser errors
+instead of opening an empty success state. Rows matching a reference,
+transaction date, amount, direction, and currency in an earlier confirmed
+import from the same guest and institution are treated as likely duplicates
+and excluded. Rows without references are never automatically marked as
+duplicates.
 
 ## Categorization and corrections
 
