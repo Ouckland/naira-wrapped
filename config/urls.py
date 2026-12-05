@@ -23,5 +23,6 @@ urlpatterns = [
     path('insights/', include('analytics.urls')),
     path('statements/', include('statements.urls')),
     path('transactions/', include('transactions.urls')),
+    path('wrapped/', include('wrapped.urls')),
     path('', TemplateView.as_view(template_name='home.html'), name='home'),
 ]

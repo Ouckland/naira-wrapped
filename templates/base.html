@@ -7,8 +7,10 @@
     <meta name="theme-color" content="#f7eedc">
     <title>{% block title %}Naira Wrapped{% endblock %}</title>
     <meta name="description" content="{% block description %}Turn your bank or wallet statement into a clear, personal story about your year in money.{% endblock %}">
+    {% block extra_head %}{% endblock %}
     <link rel="stylesheet" href="{% static 'css/site.css' %}">
     <script src="{% static 'js/site.js' %}" defer></script>
+    {% block extra_scripts %}{% endblock %}
 </head>
 <body id="top">
     {% block body %}{% endblock %}

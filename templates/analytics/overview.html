@@ -10,6 +10,7 @@
         <strong>naira wrapped</strong>
     </a>
     <nav class="site-nav" aria-label="Main navigation">
+        <a href="{% url 'wrapped:overview' %}">Make your Wrapped</a>
         <a href="{% url 'statements:upload' %}">Upload another</a>
         <a href="{% url 'home' %}">Back to home</a>
     </nav>
@@ -23,6 +24,7 @@
     </section>
 
     {% if currencies %}
+        <a class="button button-dark insights-wrapped-link" href="{% url 'wrapped:overview' %}">Make your Wrapped <span aria-hidden="true">↗</span></a>
         <p class="insights-method">Money in, spending, and net cash flow exclude transactions categorized as Transfers. Transfer amounts are shown separately. Unrecognized transfers may remain in other categories, so review your category labels before relying on these totals.</p>
         {% for summary in currencies %}
             <section class="insights-currency" aria-labelledby="currency-{{ forloop.counter }}">

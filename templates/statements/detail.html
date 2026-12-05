@@ -52,7 +52,7 @@
         {% elif statement.status == 'preview' %}
             <p class="receipt-notice">Check the rows and any skipped-row messages before confirming. Rows marked as likely duplicates are excluded. Only confirming adds transactions to your story.</p>
         {% elif statement.status == 'imported' %}
-            <p class="receipt-notice">Your confirmed transactions are ready for a future story. Deleting this statement will also delete its transaction records.</p>
+            <p class="receipt-notice">Your confirmed transactions can now be part of a private yearly story. Deleting this statement will also delete its transaction records.</p>
         {% endif %}
 
         {% if statement.validation_errors %}
@@ -130,6 +130,7 @@
 
         <div class="receipt-actions">
             {% if statement.status == 'imported' and statement.imported_transaction_count %}
+                <a class="button button-dark" href="{% url 'wrapped:overview' %}">Make your Wrapped <span aria-hidden="true">↗</span></a>
                 <a class="button button-dark" href="{% url 'analytics:overview' %}">See your insights <span aria-hidden="true">↗</span></a>
             {% endif %}
             {% if statement.status == 'preview' %}

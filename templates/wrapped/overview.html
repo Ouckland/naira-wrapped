@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if story %}Your {{ story.year }} Wrapped — Naira Wrapped{% else %}Your Wrapped — Naira Wrapped{% endif %}{% endblock %}
+{% block description %}A private, year-by-year story built from confirmed transactions in the statements you shared.{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block extra_scripts %}<script src="{% static 'js/wrapped.js' %}" defer></script>{% endblock %}
+
+{% block body %}
+<header class="site-header page-width wrapped-header">
+    <a class="brand" href="{% url 'home' %}" aria-label="Naira Wrapped home">
+        <span class="brand-mark" aria-hidden="true">NW</span>
+        <strong>naira wrapped</strong>
+    </a>
+    <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="primary-navigation" aria-label="Toggle navigation">
+        <span class="menu-toggle-lines" aria-hidden="true"></span>
+    </button>
+    <nav class="site-nav" id="primary-navigation" aria-label="Main navigation">
+        <a href="{% url 'analytics:overview' %}">Your numbers</a>
+        <a href="{% url 'statements:upload' %}">Add a statement</a>
+        <a href="{% url 'home' %}">Home</a>
+    </nav>
+</header>
+
+<main class="wrapped-page page-width">
+    <section class="wrapped-intro" aria-labelledby="wrapped-title">
+        <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true">✳</span> A personal yearbook <span class="eyebrow-divider">/</span> your money, in motion</p>
+        <h1 id="wrapped-title">Your year,<br><em>in your own rhythm.</em></h1>
+        <p>A little story, made from the transactions you confirmed. One currency at a time. No judgement, just the details you shared.</p>
+    </section>
+
+    {% if years %}
+        <section class="wrapped-picker" aria-label="Choose your Wrapped year">
+            <form method="get" action="{% url 'wrapped:overview' %}" class="wrapped-year-form">
+                <label for="wrapped-year">Choose a year</label>
+                <select id="wrapped-year" name="year">
+                    {% for year in years %}
+                        <option value="{{ year }}"{% if year == selected_year %} selected{% endif %}>{{ year }}</option>
+                    {% endfor %}
+                </select>
+                <button class="button button-dark" type="submit">See this year <span aria-hidden="true">↗</span></button>
+            </form>
+            {% if currencies %}
+                <div class="wrapped-currency-picker" role="group" aria-label="Choose a currency story">
+                    <span>Keep each currency separate</span>
+                    {% for currency in currencies %}
+                        <a href="?year={{ selected_year }}&amp;currency={{ currency }}"{% if currency == selected_currency %} aria-current="page"{% endif %}>{{ currency }}</a>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </section>
+        {% if selection_error %}
+            <p class="wrapped-selection-error" role="alert">{{ selection_error }}</p>
+        {% endif %}
+
+        {% if story %}
+            <section class="wrapped-experience" aria-label="{{ story.year }} {{ story.currency }} story">
+                <div class="wrapped-player-heading">
+                    <p class="eyebrow">{{ story.currency }} <span class="eyebrow-divider">/</span> {{ story.year }}</p>
+                    <a href="{% url 'analytics:overview' %}">View your full snapshot <span aria-hidden="true">↗</span></a>
+                </div>
+
+                <div class="wrapped-player" data-wrapped-player>
+                    <div class="wrapped-progress-track" role="progressbar" aria-label="Story progress" aria-valuemin="1" aria-valuemax="{{ story.slide_count }}" aria-valuenow="1">
+                        <span data-wrapped-progress></span>
+                    </div>
+                    <p class="wrapped-slide-status" data-wrapped-status aria-live="polite">Slide 1 of {{ story.slide_count }}</p>
+
+                    <div class="wrapped-slides" data-wrapped-slides>
+                        <section class="wrapped-slide wrapped-slide-cover" data-wrapped-slide aria-labelledby="wrapped-cover-heading">
+                            <span class="wrapped-orbit wrapped-orbit-one" aria-hidden="true"></span>
+                            <span class="wrapped-orbit wrapped-orbit-two" aria-hidden="true"></span>
+                            <p class="wrapped-slide-kicker">A PERSONAL YEARBOOK <span>/</span> {{ story.currency }}</p>
+                            <div class="wrapped-slide-copy">
+                                <span class="wrapped-slide-index" data-wrapped-slide-index>01</span>
+                                <h2 id="wrapped-cover-heading">Your {{ story.year }}<br><em>in money.</em></h2>
+                                {% if story.period %}
+                                    <p class="wrapped-cover-period">{{ story.period.0|date:"j M Y" }} — {{ story.period.1|date:"j M Y" }}</p>
+                                {% endif %}
+                            </div>
+                            <p class="wrapped-slide-footnote">From the statements you shared. Not necessarily every account or every day.</p>
+                        </section>
+
+                        <section class="wrapped-slide wrapped-slide-money" data-wrapped-slide aria-labelledby="wrapped-money-heading">
+                            <span class="wrapped-orbit wrapped-orbit-three" aria-hidden="true"></span>
+                            <p class="wrapped-slide-kicker">THE BIG PICTURE <span>/</span> {{ story.currency }}</p>
+                            <div class="wrapped-slide-copy">
+                                <span class="wrapped-slide-index" data-wrapped-slide-index>02</span>
+                                <h2 id="wrapped-money-heading">Money<br><em>in motion.</em></h2>
+                                <div class="wrapped-money-pair">
+                                    <p><span>Money in</span><strong>{{ story.money_in_display }}</strong><small>{{ story.currency }}</small></p>
+                                    <p><span>Spent</span><strong>{{ story.spending_display }}</strong><small>{{ story.currency }}</small></p>
+                                </div>
+                                <p class="wrapped-net-flow">Net recorded flow <strong>{{ story.net_flow_display }} {{ story.currency }}</strong></p>
+                            </div>
+                            <p class="wrapped-slide-footnote">Recorded credits minus debits, excluding transactions categorized as Transfers. This is not a measure of savings.</p>
+                        </section>
+
+                        {% if story.top_category %}
+                            <section class="wrapped-slide wrapped-slide-category" data-wrapped-slide aria-labelledby="wrapped-category-heading">
+                                <span class="wrapped-orbit wrapped-orbit-four" aria-hidden="true"></span>
+                                <p class="wrapped-slide-kicker">YOUR BIGGEST CATEGORY <span>/</span> {{ story.currency }}</p>
+                                <div class="wrapped-slide-copy">
+                                    <span class="wrapped-slide-index" data-wrapped-slide-index>03</span>
+                                    <h2 id="wrapped-category-heading">A lot of life<br>happened in<br><em>{{ story.top_category.name }}.</em></h2>
+                                    <strong class="wrapped-hero-number">{{ story.top_category.share_percent }}<span>%</span></strong>
+                                    <p class="wrapped-supporting-stat">{{ story.top_category.amount_display }} {{ story.currency }} across {{ story.top_category.transaction_count }} categorized transaction{{ story.top_category.transaction_count|pluralize }}.</p>
+                                </div>
+                                <p class="wrapped-slide-footnote">Share is calculated from categorized, non-transfer spending only.</p>
+                            </section>
+                        {% endif %}
+
+                        {% if story.peak_month %}
+                            <section class="wrapped-slide wrapped-slide-month" data-wrapped-slide aria-labelledby="wrapped-month-heading">
+                                <span class="wrapped-orbit wrapped-orbit-five" aria-hidden="true"></span>
+                                <p class="wrapped-slide-kicker">THE MONTH THAT MOVED MOST <span>/</span> {{ story.currency }}</p>
+                                <div class="wrapped-slide-copy">
+                                    <span class="wrapped-slide-index" data-wrapped-slide-index>04</span>
+                                    <h2 id="wrapped-month-heading">A little more<br>happened in<br><em>{{ story.peak_month.label }}.</em></h2>
+                                    <strong class="wrapped-hero-number wrapped-hero-number-small">{{ story.peak_month.amount_display }}</strong>
+                                    <p class="wrapped-supporting-stat">Your highest recorded non-transfer spending month.</p>
+                                </div>
+                                <p class="wrapped-slide-footnote">A month with no imported transactions may simply be missing from the statements you shared.</p>
+                            </section>
+                        {% endif %}
+
+                        <section class="wrapped-slide wrapped-slide-rhythm" data-wrapped-slide aria-labelledby="wrapped-rhythm-heading">
+                            <span class="wrapped-orbit wrapped-orbit-six" aria-hidden="true"></span>
+                            <p class="wrapped-slide-kicker">THE RHYTHM OF YOUR YEAR <span>/</span> {{ story.currency }}</p>
+                            <div class="wrapped-slide-copy">
+                                <span class="wrapped-slide-index" data-wrapped-slide-index>05</span>
+                                <h2 id="wrapped-rhythm-heading">Life kept<br><em>happening.</em></h2>
+                                <strong class="wrapped-hero-number">{{ story.transaction_count }}</strong>
+                                <p class="wrapped-supporting-stat">confirmed transactions across {{ story.active_days }} active days and {{ story.active_months }} active month{{ story.active_months|pluralize }}.</p>
+                            </div>
+                            <p class="wrapped-slide-footnote">Includes categorized transfers. Only confirmed, non-duplicate transactions are counted.</p>
+                        </section>
+
+                        {% if story.transfer_in or story.transfer_out %}
+                            <section class="wrapped-slide wrapped-slide-transfers" data-wrapped-slide aria-labelledby="wrapped-transfers-heading">
+                                <span class="wrapped-orbit wrapped-orbit-seven" aria-hidden="true"></span>
+                                <p class="wrapped-slide-kicker">BETWEEN PLACES <span>/</span> {{ story.currency }}</p>
+                                <div class="wrapped-slide-copy">
+                                    <span class="wrapped-slide-index" data-wrapped-slide-index>06</span>
+                                    <h2 id="wrapped-transfers-heading">Some money<br><em>was on the move.</em></h2>
+                                    <div class="wrapped-transfer-pair">
+                                        <p><span>Transfer in</span><strong>{{ story.transfer_in_display }}</strong></p>
+                                        <p><span>Transfer out</span><strong>{{ story.transfer_out_display }}</strong></p>
+                                    </div>
+                                </div>
+                                <p class="wrapped-slide-footnote">Shown separately when categorized as Transfers; incoming and outgoing amounts are not netted across accounts.</p>
+                            </section>
+                        {% endif %}
+
+                        <section class="wrapped-slide wrapped-slide-close" data-wrapped-slide aria-labelledby="wrapped-close-heading">
+                            <span class="wrapped-orbit wrapped-orbit-eight" aria-hidden="true"></span>
+                            <p class="wrapped-slide-kicker">YOUR YEAR, IN YOUR OWN RHYTHM <span>/</span> {{ story.year }}</p>
+                            <div class="wrapped-slide-copy">
+                                <span class="wrapped-slide-index" data-wrapped-slide-index>07</span>
+                                <h2 id="wrapped-close-heading">That was<br><em>your year.</em></h2>
+                                <p class="wrapped-supporting-stat">A story from the transactions you chose to share. Keep noticing what matters.</p>
+                            </div>
+                            <a class="wrapped-close-link" href="{% url 'analytics:overview' %}">Back to your full snapshot <span aria-hidden="true">↗</span></a>
+                        </section>
+                    </div>
+
+                    <div class="wrapped-controls">
+                        <button class="wrapped-control wrapped-control-secondary" type="button" data-wrapped-previous disabled aria-label="Previous slide">←</button>
+                        <button class="wrapped-audio-control" type="button" data-wrapped-audio aria-pressed="false">♪ <span>Play ambient score</span></button>
+                        <button class="wrapped-control wrapped-control-primary" type="button" data-wrapped-next aria-label="Next slide"><span data-wrapped-next-label>Next</span> <span data-wrapped-next-icon aria-hidden="true">→</span></button>
+                    </div>
+                    <p class="visually-hidden" data-wrapped-audio-status aria-live="polite">Ambient score is off.</p>
+                </div>
+
+                <p class="wrapped-method-note">Insights use confirmed, non-duplicate transactions from unexpired imports in this browser session. Different currencies are never combined. Transfers are separated only when categorized as Transfers; uncategorized transfers may remain in spending.</p>
+            </section>
+        {% endif %}
+    {% else %}
+        <section class="wrapped-empty" aria-labelledby="wrapped-empty-heading">
+            <p class="eyebrow">Nothing to wrap yet</p>
+            <h2 id="wrapped-empty-heading">Your story starts<br><em>with a statement.</em></h2>
+            <p>Confirm a statement import to build a private story from the transactions you shared.</p>
+            <a class="button button-dark" href="{% url 'statements:upload' %}">Upload a statement <span aria-hidden="true">↗</span></a>
+        </section>
+    {% endif %}
+</main>
+{% endblock %}
