@@ -39,6 +39,23 @@ ALLOWED_HOSTS = [
     for host in os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
     if host.strip()
 ]
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv('CSRF_TRUSTED_ORIGINS', '').split(',')
+    if origin.strip()
+]
+
+# Ngrok domains are trusted only during an explicitly enabled local preview.
+NGROK_ENABLED = os.getenv('NGROK_ENABLED', 'False').lower() in ('true', '1', 'yes')
+if NGROK_ENABLED:
+    ALLOWED_HOSTS.extend(('.ngrok-free.app', '.ngrok.app'))
+    CSRF_TRUSTED_ORIGINS.extend((
+        'https://*.ngrok-free.app',
+        'https://*.ngrok.app',
+    ))
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 
 
 # Application definition
