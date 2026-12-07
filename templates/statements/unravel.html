@@ -10,8 +10,8 @@
 <main class="unravel-page">
     <div class="unravel-topbar">
         <a class="unravel-brand" href="{% url 'home' %}" aria-label="Naira Wrapped home">
-            <span aria-hidden="true">NW</span>
-            <strong>naira wrapped</strong>
+            <span aria-hidden="true">₦W</span>
+            <strong>Naira Wrapped</strong>
         </a>
         {% include "partials/theme_selector.html" %}
     </div>
@@ -25,8 +25,8 @@
             <span class="unravel-star unravel-star-three">✳</span>
         </div>
         <div class="unravel-copy">
-            <p class="unravel-kicker">A PERSONAL YEARBOOK <span>/</span> {{ statement.get_institution_display }}</p>
-            <h1 id="unravel-title">Your story is<br><em>unravelling.</em></h1>
+            <p class="unravel-kicker">PRIVATE IMPORT <span>/</span> {{ statement.get_institution_display }}</p>
+            <h1 id="unravel-title">Making sense<br><em>of your year.</em></h1>
             <p class="unravel-status" data-unravel-status role="status" aria-live="polite">
                 Finding the shape of your year.
             </p>

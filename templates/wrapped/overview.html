@@ -4,29 +4,15 @@
 {% block title %}{% if story %}Your {{ story.year }} Wrapped — Naira Wrapped{% else %}Your Wrapped — Naira Wrapped{% endif %}{% endblock %}
 {% block description %}A private, year-by-year story built from confirmed transactions in the statements you shared.{% endblock %}
 {% block extra_head %}<meta name="robots" content="noindex, nofollow">{% endblock %}
-{% block extra_scripts %}<script src="{% static 'js/wrapped.js' %}" defer></script>{% endblock %}
+{% block extra_scripts %}<script src="{% static 'js/wrapped.js' %}?v=wrapped-20261206" defer></script>{% endblock %}
 
 {% block body %}
-<header class="site-header page-width wrapped-header">
-    <a class="brand" href="{% url 'home' %}" aria-label="Naira Wrapped home">
-        <span class="brand-mark" aria-hidden="true">NW</span>
-        <strong>naira wrapped</strong>
-    </a>
-    <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="primary-navigation" aria-label="Toggle navigation">
-        <span class="menu-toggle-lines" aria-hidden="true"></span>
-    </button>
-    <nav class="site-nav" id="primary-navigation" aria-label="Main navigation">
-        {% include "partials/theme_selector.html" %}
-        <a href="{% url 'analytics:overview' %}">Your numbers</a>
-        <a href="{% url 'statements:upload' %}">Add a statement</a>
-        <a href="{% url 'home' %}">Home</a>
-    </nav>
-</header>
+{% include "partials/site_header.html" %}
 
 <main class="wrapped-page page-width">
     <section class="wrapped-intro" aria-labelledby="wrapped-title">
-        <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true">✳</span> A personal yearbook <span class="eyebrow-divider">/</span> your money, in motion</p>
-        <h1 id="wrapped-title">Your year,<br><em>in your own rhythm.</em></h1>
+        <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true">YOUR STORY</span> Confirmed activity <span class="eyebrow-divider">/</span> currency by currency</p>
+        <h1 id="wrapped-title">Your year,<br><em>in full motion.</em></h1>
         <p>One year. One currency. A story made from the confirmed transactions you chose to share.</p>
     </section>
 
@@ -66,7 +52,7 @@
                     <div class="wrapped-launch-copy">
                         <p class="eyebrow">{{ story.currency }} <span class="eyebrow-divider">/</span> {{ story.slide_count }} moments</p>
                         <h2>Your year,<br><em>in motion.</em></h2>
-                        <p>A private, swipeable story. No recipient names, no judgement—just the patterns in the data you shared.</p>
+                        <p>A private, sideways-swipe story. See destination labels, category standouts, and activity patterns without exposing account numbers.</p>
                         <button class="button button-dark wrapped-start-button" type="button" data-wrapped-start>Start my Wrapped <span aria-hidden="true">↗</span></button>
                     </div>
                 </div>
@@ -74,12 +60,18 @@
                 <dialog class="wrapped-player" data-wrapped-player aria-labelledby="wrapped-dialog-title">
                     <h2 class="visually-hidden" id="wrapped-dialog-title">{{ story.year }} {{ story.currency }} Wrapped</h2>
                     <div class="wrapped-player-top">
-                        <div class="wrapped-progress-track" role="progressbar" aria-label="Story progress" aria-valuemin="1" aria-valuemax="{{ story.slide_count }}" aria-valuenow="1">
-                            <span data-wrapped-progress></span>
+                        <div class="wrapped-progress-track" role="progressbar" aria-label="Story progress" aria-valuemin="1" aria-valuemax="{{ story.slide_count }}" aria-valuenow="1" data-wrapped-progress>
                         </div>
                         <div class="wrapped-player-meta">
                             <p>{{ story.year }} <span aria-hidden="true">·</span> {{ story.currency }}</p>
                             <p data-wrapped-status aria-live="polite">Slide 1 of {{ story.slide_count }}</p>
+                            <span class="wrapped-carousel-hint">
+                                <svg class="wrapped-carousel-icon" viewBox="0 0 32 20" aria-hidden="true" focusable="false">
+                                    <path d="M6 10h20M6 10l4-4M6 10l4 4M26 10l-4-4M26 10l-4 4"></path>
+                                    <rect x="12" y="6" width="8" height="8" rx="1"></rect>
+                                </svg>
+                                Swipe sideways
+                            </span>
                         </div>
                         <button class="wrapped-exit" type="button" data-wrapped-exit aria-label="Exit Wrapped story">Exit <span aria-hidden="true">×</span></button>
                     </div>
@@ -87,7 +79,7 @@
                     <div class="wrapped-slides" data-wrapped-slides>
                         <section class="wrapped-slide wrapped-slide-cover" data-wrapped-slide aria-labelledby="wrapped-cover-heading">
                             <span class="wrapped-slide-shape" aria-hidden="true"></span>
-                            <p class="wrapped-slide-kicker">A PERSONAL YEARBOOK <span>/</span> {{ story.currency }}</p>
+                            <p class="wrapped-slide-kicker">A YEAR IN MONEY <span>/</span> {{ story.currency }}</p>
                             <div class="wrapped-slide-copy">
                                 <span class="wrapped-slide-index" data-wrapped-slide-index>01</span>
                                 <h2 id="wrapped-cover-heading">Your money<br><em>had a story.</em></h2>
@@ -98,34 +90,6 @@
                             </div>
                             <p class="wrapped-slide-footnote">From the statements you shared—not necessarily every account or every day.</p>
                         </section>
-
-                        {% if story.money_in %}
-                            <section class="wrapped-slide wrapped-slide-money-in" data-wrapped-slide aria-labelledby="wrapped-in-heading" hidden>
-                                <span class="wrapped-slide-shape" aria-hidden="true"></span>
-                                <p class="wrapped-slide-kicker">MONEY THAT CAME IN <span>/</span> {{ story.currency }}</p>
-                                <div class="wrapped-slide-copy">
-                                    <span class="wrapped-slide-index" data-wrapped-slide-index></span>
-                                    <h2 id="wrapped-in-heading">In your<br><em>orbit.</em></h2>
-                                    <strong class="wrapped-hero-number wrapped-figure">{{ story.money_in_display }}</strong>
-                                    <p class="wrapped-supporting-stat">Recorded credits, excluding transactions categorized as Transfers.</p>
-                                </div>
-                                <p class="wrapped-slide-footnote">Credits can include refunds or reversals. This is not a verified income total.</p>
-                            </section>
-                        {% endif %}
-
-                        {% if story.spending %}
-                            <section class="wrapped-slide wrapped-slide-money-out" data-wrapped-slide aria-labelledby="wrapped-out-heading" hidden>
-                                <span class="wrapped-slide-shape" aria-hidden="true"></span>
-                                <p class="wrapped-slide-kicker">MONEY THAT WENT OUT <span>/</span> {{ story.currency }}</p>
-                                <div class="wrapped-slide-copy">
-                                    <span class="wrapped-slide-index" data-wrapped-slide-index></span>
-                                    <h2 id="wrapped-out-heading">Out in the<br><em>everyday.</em></h2>
-                                    <strong class="wrapped-hero-number wrapped-figure">{{ story.spending_display }}</strong>
-                                    <p class="wrapped-supporting-stat">Recorded debits, excluding transactions categorized as Transfers.</p>
-                                </div>
-                                <p class="wrapped-slide-footnote">Includes uncategorized debits; this is not necessarily consumption spending.</p>
-                            </section>
-                        {% endif %}
 
                         {% if story.monthly_trend %}
                             <section class="wrapped-slide wrapped-slide-journey" data-wrapped-slide aria-labelledby="wrapped-journey-heading" hidden>
@@ -141,8 +105,8 @@
                                         {% for month in story.monthly_trend %}
                                             <div class="wrapped-month-column" title="{{ month.label }}: credits {{ month.money_in_display }}, debits {{ month.spending_display }}">
                                                 <div class="wrapped-month-bars">
-                                                    <span class="wrapped-month-bar wrapped-month-bar-in" style="--bar-height: {{ month.money_in_height }}%"></span>
-                                                    <span class="wrapped-month-bar wrapped-month-bar-out" style="--bar-height: {{ month.spending_height }}%"></span>
+                                                    <span class="wrapped-month-bar wrapped-month-bar-in" style="--bar-height: {{ month.money_in_height }}%; --bar-index: {{ forloop.counter }}"></span>
+                                                    <span class="wrapped-month-bar wrapped-month-bar-out" style="--bar-height: {{ month.spending_height }}%; --bar-index: {{ forloop.counter }}"></span>
                                                 </div>
                                                 <span>{{ month.label }}</span>
                                             </div>
@@ -169,8 +133,8 @@
                                 <p class="wrapped-slide-kicker">YOUR BIGGEST CATEGORIZED GROUP <span>/</span> {{ story.currency }}</p>
                                 <div class="wrapped-slide-copy">
                                     <span class="wrapped-slide-index" data-wrapped-slide-index></span>
-                                    <h2 id="wrapped-category-heading">A lot of life<br>happened in<br><em>{{ story.top_category.name }}.</em></h2>
-                                    <strong class="wrapped-hero-number">{{ story.top_category.share_percent }}<span>%</span></strong>
+                                    <h2 id="wrapped-category-heading">Your top category<br>was <em>{{ story.top_category.name }}.</em></h2>
+                                    <strong class="wrapped-hero-number"><span data-count-up data-count-value="{{ story.top_category.share_percent }}" data-count-final="{{ story.top_category.share_percent }}" data-count-decimals="0">{{ story.top_category.share_percent }}</span><span>%</span></strong>
                                     <p class="wrapped-supporting-stat">{{ story.top_category.amount_display }} {{ story.currency }} across {{ story.top_category.transaction_count }} categorized transaction{{ story.top_category.transaction_count|pluralize }}.</p>
                                 </div>
                                 <p class="wrapped-slide-footnote">Share is calculated from categorized, non-transfer debits only.</p>
@@ -184,56 +148,64 @@
                                 <div class="wrapped-slide-copy">
                                     <span class="wrapped-slide-index" data-wrapped-slide-index></span>
                                     <h2 id="wrapped-largest-heading">One moment<br><em>stood out.</em></h2>
-                                    <strong class="wrapped-hero-number wrapped-figure">{{ story.largest_outflow.amount_display }}</strong>
+                                    <strong class="wrapped-hero-number wrapped-figure"><span data-count-up data-count-value="{{ story.largest_outflow.amount }}" data-count-final="{{ story.largest_outflow.amount_display }}" data-count-decimals="2">{{ story.largest_outflow.amount_display }}</span></strong>
                                     <p class="wrapped-supporting-stat">Recorded on {{ story.largest_outflow.date|date:"j F Y" }}.</p>
                                 </div>
-                                <p class="wrapped-slide-footnote">Largest confirmed, non-transfer debit. Recipient details are never shown here.</p>
+                                <p class="wrapped-slide-footnote">Largest confirmed, non-transfer debit. No recipient details are shown for this transaction.</p>
                             </section>
                         {% endif %}
 
                         <section class="wrapped-slide wrapped-slide-rhythm" data-wrapped-slide aria-labelledby="wrapped-rhythm-heading" hidden>
                             <span class="wrapped-slide-shape" aria-hidden="true"></span>
-                            <p class="wrapped-slide-kicker">THE RHYTHM OF YOUR YEAR <span>/</span> {{ story.currency }}</p>
+                            <p class="wrapped-slide-kicker">YOUR MOST ACTIVE DAY <span>/</span> {{ story.currency }}</p>
                             <div class="wrapped-slide-copy">
                                 <span class="wrapped-slide-index" data-wrapped-slide-index></span>
-                                <h2 id="wrapped-rhythm-heading">Life kept<br><em>happening.</em></h2>
-                                <strong class="wrapped-hero-number">{{ story.transaction_count }}</strong>
-                                <p class="wrapped-supporting-stat">Confirmed transactions across {{ story.active_days }} active days and {{ story.active_months }} active month{{ story.active_months|pluralize }}.</p>
+                                <h2 id="wrapped-rhythm-heading">You moved most<br>on <em>{{ story.most_active_day.label }}.</em></h2>
+                                <p class="wrapped-supporting-stat">
+                                    {% if story.most_active_month %}
+                                        {{ story.most_active_day.transaction_count }} transactions landed on {{ story.most_active_day.label }}. {{ story.most_active_month.label }} was your busiest month, with {{ story.most_active_month.transaction_count }} transactions.
+                                    {% else %}
+                                        {{ story.most_active_day.transaction_count }} transactions landed on {{ story.most_active_day.label }}.
+                                    {% endif %}
+                                </p>
+                                <div class="wrapped-weekday-chart" role="img" aria-label="Confirmed transaction counts by weekday. Most active: {{ story.most_active_day.label }}.">
+                                    {% for weekday in story.weekday_activity %}
+                                        <div class="wrapped-weekday-column{% if weekday.label == story.most_active_day.label %} is-peak{% endif %}">
+                                            <span class="wrapped-weekday-bar" style="--bar-height: {{ weekday.height }}%"></span>
+                                            <span>{{ weekday.short_label }}</span>
+                                        </div>
+                                    {% endfor %}
+                                </div>
                             </div>
-                            <p class="wrapped-slide-footnote">Includes categorized transfers. Only confirmed, non-duplicate transactions are counted.</p>
+                            <p class="wrapped-slide-footnote">Counts include confirmed, non-duplicate activity across all categories, including transfers.</p>
                         </section>
 
-                        {% if story.transfer_in or story.transfer_out %}
+                        {% if story.top_transfer_destination %}
                             <section class="wrapped-slide wrapped-slide-transfers" data-wrapped-slide aria-labelledby="wrapped-transfers-heading" hidden>
                                 <span class="wrapped-slide-shape" aria-hidden="true"></span>
-                                <p class="wrapped-slide-kicker">BETWEEN PLACES <span>/</span> {{ story.currency }}</p>
+                                <p class="wrapped-slide-kicker">YOUR TRANSFER DESTINATIONS <span>/</span> {{ story.currency }}</p>
                                 <div class="wrapped-slide-copy">
                                     <span class="wrapped-slide-index" data-wrapped-slide-index></span>
-                                    <h2 id="wrapped-transfers-heading">Some money<br><em>was on the move.</em></h2>
-                                    <div class="wrapped-transfer-pair">
-                                        <p><span>Transfer in</span><strong>{{ story.transfer_in_display }}</strong></p>
-                                        <p><span>Transfer out</span><strong>{{ story.transfer_out_display }}</strong></p>
+                                    <h2 id="wrapped-transfers-heading">Most sent to<br><em>{{ story.top_transfer_destination.name }}.</em></h2>
+                                    <div class="wrapped-destination-details">
+                                        <p>
+                                            <span>Highest total sent</span>
+                                            <strong><span data-count-up data-count-value="{{ story.top_transfer_destination.amount }}" data-count-final="{{ story.top_transfer_destination.amount_display }}" data-count-decimals="2">{{ story.top_transfer_destination.amount_display }}</span> {{ story.currency }}</strong>
+                                        </p>
+                                        <p>
+                                            <span>Transfers to this destination</span>
+                                            <strong>{{ story.top_transfer_destination.transaction_count }}</strong>
+                                        </p>
                                     </div>
+                                    {% if story.most_frequent_transfer_destination.name == story.top_transfer_destination.name %}
+                                        <p class="wrapped-supporting-stat">This was also your most frequent identifiable transfer destination.</p>
+                                    {% else %}
+                                        <p class="wrapped-supporting-stat">Your most frequent identifiable destination was {{ story.most_frequent_transfer_destination.name }}, with {{ story.most_frequent_transfer_destination.transaction_count }} transfers.</p>
+                                    {% endif %}
                                 </div>
-                                <p class="wrapped-slide-footnote">Only rows categorized as Transfers are shown. They are not netted across accounts.</p>
+                                <p class="wrapped-slide-footnote">Destination labels are cleaned from transfer descriptions; account and phone numbers are never shown. Unclear descriptions are excluded.</p>
                             </section>
                         {% endif %}
-
-                        <section class="wrapped-slide wrapped-slide-summary" data-wrapped-slide aria-labelledby="wrapped-summary-heading" hidden>
-                            <span class="wrapped-slide-shape" aria-hidden="true"></span>
-                            <p class="wrapped-slide-kicker">YOUR YEAR, IN NUMBERS <span>/</span> {{ story.year }}</p>
-                            <div class="wrapped-slide-copy">
-                                <span class="wrapped-slide-index" data-wrapped-slide-index></span>
-                                <h2 id="wrapped-summary-heading">A year of<br><em>movement.</em></h2>
-                                <div class="wrapped-summary-grid">
-                                    <p><span>Recorded in</span><strong>{{ story.money_in_display }}</strong></p>
-                                    <p><span>Recorded out</span><strong>{{ story.spending_display }}</strong></p>
-                                    <p><span>Net recorded flow</span><strong>{{ story.net_flow_display }}</strong></p>
-                                    <p><span>Transactions</span><strong>{{ story.transaction_count }}</strong></p>
-                                </div>
-                            </div>
-                            <p class="wrapped-slide-footnote">Amounts are {{ story.currency }}. Net flow is not a measure of savings. Transfers are excluded from in/out totals.</p>
-                        </section>
 
                         <section class="wrapped-slide wrapped-slide-close" data-wrapped-slide aria-labelledby="wrapped-close-heading" hidden>
                             <span class="wrapped-slide-shape" aria-hidden="true"></span>
@@ -248,7 +220,7 @@
                     </div>
 
                     <div class="wrapped-player-controls">
-                        <button class="wrapped-control wrapped-control-secondary" type="button" data-wrapped-previous disabled aria-label="Previous slide">↑ <span>Back</span></button>
+                        <button class="wrapped-control wrapped-control-secondary" type="button" data-wrapped-previous disabled aria-label="Previous slide">← <span>Back</span></button>
                         <div class="wrapped-audio-controls" aria-label="Story soundtrack controls">
                             <audio data-wrapped-audio preload="none"></audio>
                             <button class="wrapped-audio-control" type="button" data-audio-play disabled aria-label="Play soundtrack" aria-pressed="false">♪ <span>Play music</span></button>
@@ -257,7 +229,7 @@
                                 <input type="range" min="0" max="1" step="0.05" value="0.6" data-audio-volume disabled>
                             </label>
                         </div>
-                        <button class="wrapped-control wrapped-control-primary" type="button" data-wrapped-next aria-label="Next slide"><span data-wrapped-next-label>Next</span> <span aria-hidden="true">↓</span></button>
+                        <button class="wrapped-control wrapped-control-primary" type="button" data-wrapped-next aria-label="Next slide"><span data-wrapped-next-label>Next</span> <span aria-hidden="true">→</span></button>
                     </div>
                     <p class="wrapped-audio-status" data-wrapped-audio-status role="status" aria-live="polite">The original Afrobeats-inspired soundtrack is not available yet. Your story works without audio.</p>
                 </dialog>

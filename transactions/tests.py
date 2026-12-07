@@ -10,6 +10,7 @@ class CategorySuggestionTests(SimpleTestCase):
             ('Shoprite groceries', Transaction.Direction.DEBIT, Transaction.Category.FOOD),
             ('Uber trip', Transaction.Direction.DEBIT, Transaction.Category.TRANSPORT),
             ('MTN data bundle', Transaction.Direction.DEBIT, Transaction.Category.AIRTIME_DATA),
+            ('SportyBet deposit', Transaction.Direction.DEBIT, Transaction.Category.BETTING),
             ('House rent', Transaction.Direction.DEBIT, Transaction.Category.HOUSING),
             ('School fees', Transaction.Direction.DEBIT, Transaction.Category.EDUCATION),
             ('Bank transaction fee', Transaction.Direction.DEBIT, Transaction.Category.BANK_FEES),

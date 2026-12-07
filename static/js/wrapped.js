@@ -7,10 +7,8 @@ if (player instanceof HTMLDialogElement) {
     const previousButton = player.querySelector('[data-wrapped-previous]');
     const nextButton = player.querySelector('[data-wrapped-next]');
     const nextLabel = player.querySelector('[data-wrapped-next-label]');
-    const progressTrack = player.querySelector('.wrapped-progress-track');
-    const progressFill = player.querySelector('[data-wrapped-progress]');
+    const progressTrack = player.querySelector('[data-wrapped-progress]');
     const status = player.querySelector('[data-wrapped-status]');
-    const slideNumbers = player.querySelectorAll('[data-wrapped-slide-index]');
     const slidesViewport = player.querySelector('[data-wrapped-slides]');
     const audio = player.querySelector('[data-wrapped-audio]');
     const audioPlayButton = player.querySelector('[data-audio-play]');
@@ -19,6 +17,7 @@ if (player instanceof HTMLDialogElement) {
     const audioStatus = player.querySelector('[data-wrapped-audio-status]');
     const replayButton = player.querySelector('[data-wrapped-replay]');
     const root = document.documentElement;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     if (
         slides.length > 0
@@ -28,7 +27,6 @@ if (player instanceof HTMLDialogElement) {
         && nextButton instanceof HTMLButtonElement
         && nextLabel instanceof HTMLElement
         && progressTrack instanceof HTMLElement
-        && progressFill instanceof HTMLElement
         && status instanceof HTMLElement
         && slidesViewport instanceof HTMLElement
         && audio instanceof HTMLAudioElement
@@ -37,24 +35,83 @@ if (player instanceof HTMLDialogElement) {
         && audioVolume instanceof HTMLInputElement
         && audioStatus instanceof HTMLElement
     ) {
-        let activeSlide = 0;
+        let activeSlide = -1;
         let wheelLockedUntil = 0;
-        let pointerStart = null;
+        let scrollFrame = null;
+        let transitionTimer = null;
+        let counterFrames = new Map();
 
-        player.classList.add('is-enhanced');
+        const formatCount = (value, decimals) => new Intl.NumberFormat('en-NG', {
+            minimumFractionDigits: decimals,
+            maximumFractionDigits: decimals,
+        }).format(value);
 
-        const setSlide = (index) => {
-            activeSlide = Math.max(0, Math.min(index, slides.length - 1));
+        const resetCounters = () => {
+            counterFrames.forEach((frame) => window.cancelAnimationFrame(frame));
+            counterFrames.clear();
+            slides.forEach((slide) => {
+                slide.querySelectorAll('[data-count-up]').forEach((counter) => {
+                    counter.textContent = counter.dataset.countFinal;
+                });
+            });
+        };
+
+        const animateCounters = (slide) => {
+            resetCounters();
+            if (reducedMotion) {
+                return;
+            }
+
+            slide.querySelectorAll('[data-count-up]').forEach((counter) => {
+                const target = Number(counter.dataset.countValue);
+                const decimals = Number(counter.dataset.countDecimals);
+                if (!Number.isFinite(target) || !Number.isInteger(decimals) || decimals < 0) {
+                    return;
+                }
+
+                const finalValue = counter.dataset.countFinal;
+                let startTime = null;
+                counter.textContent = formatCount(0, decimals);
+
+                const tick = (timestamp) => {
+                    if (startTime === null) {
+                        startTime = timestamp;
+                    }
+                    const progress = Math.min(1, (timestamp - startTime) / 760);
+                    const eased = 1 - ((1 - progress) ** 3);
+                    counter.textContent = progress === 1
+                        ? finalValue
+                        : formatCount(target * eased, decimals);
+
+                    if (progress < 1) {
+                        counterFrames.set(counter, window.requestAnimationFrame(tick));
+                    } else {
+                        counterFrames.delete(counter);
+                    }
+                };
+                counterFrames.set(counter, window.requestAnimationFrame(tick));
+            });
+        };
+
+        const updateSlideState = (index) => {
+            const nextIndex = Math.max(0, Math.min(index, slides.length - 1));
+            if (nextIndex === activeSlide) {
+                return;
+            }
+            activeSlide = nextIndex;
+
             slides.forEach((slide, slideIndex) => {
                 const isActive = slideIndex === activeSlide;
-                slide.hidden = !isActive;
+                slide.hidden = false;
                 slide.classList.toggle('is-current', isActive);
+                slide.setAttribute('aria-hidden', String(!isActive));
+                slide.inert = !isActive;
             });
 
             const slideNumber = activeSlide + 1;
-            progressFill.style.transform = `scaleX(${slideNumber / slides.length})`;
             progressTrack.setAttribute('aria-valuemax', String(slides.length));
             progressTrack.setAttribute('aria-valuenow', String(slideNumber));
+            progressTrack.setAttribute('aria-valuetext', `Slide ${slideNumber} of ${slides.length}`);
             status.textContent = `Slide ${slideNumber} of ${slides.length}`;
             previousButton.disabled = slideNumber === 1;
             nextLabel.textContent = slideNumber === slides.length ? 'Replay' : 'Next';
@@ -62,28 +119,76 @@ if (player instanceof HTMLDialogElement) {
                 'aria-label',
                 slideNumber === slides.length ? 'Replay story' : 'Next slide',
             );
-            slideNumbers.forEach((number, numberIndex) => {
-                number.textContent = String(numberIndex + 1).padStart(2, '0');
+
+            const segments = progressTrack.querySelectorAll('.wrapped-progress-segment');
+            segments.forEach((segment, segmentIndex) => {
+                segment.classList.toggle('is-past', segmentIndex < activeSlide);
+                segment.classList.toggle('is-current', segmentIndex === activeSlide);
+            });
+            animateCounters(slides[activeSlide]);
+        };
+
+        const navigateTo = (index) => {
+            const nextIndex = Math.max(0, Math.min(index, slides.length - 1));
+            updateSlideState(nextIndex);
+            if (transitionTimer !== null) {
+                window.clearTimeout(transitionTimer);
+            }
+            slidesViewport.scrollTo({
+                left: slidesViewport.clientWidth * nextIndex,
+                top: 0,
+                behavior: reducedMotion ? 'auto' : 'smooth',
+            });
+            transitionTimer = window.setTimeout(() => {
+                transitionTimer = null;
+                syncSlideFromScroll();
+            }, reducedMotion ? 30 : 850);
+        };
+
+        const syncSlideFromScroll = () => {
+            if (!player.open || slidesViewport.clientWidth === 0) {
+                return;
+            }
+            const index = Math.round(slidesViewport.scrollLeft / slidesViewport.clientWidth);
+            updateSlideState(index);
+        };
+
+        const scheduleScrollSync = () => {
+            if (scrollFrame !== null) {
+                return;
+            }
+            scrollFrame = window.requestAnimationFrame(() => {
+                scrollFrame = null;
+                if (transitionTimer === null) {
+                    syncSlideFromScroll();
+                }
             });
         };
 
         const replay = () => {
-            setSlide(0);
+            navigateTo(0);
             nextButton.focus();
         };
 
         const closePlayer = () => {
-            if (!player.open) {
-                return;
+            if (player.open) {
+                player.close();
             }
-            player.close();
         };
 
+        slides.forEach(() => {
+            const segment = document.createElement('span');
+            segment.className = 'wrapped-progress-segment';
+            segment.setAttribute('aria-hidden', 'true');
+            progressTrack.append(segment);
+        });
+        player.classList.add('is-enhanced');
+
         startButton.addEventListener('click', () => {
-            setSlide(0);
             try {
                 player.showModal();
                 root.classList.add('wrapped-open');
+                navigateTo(0);
                 nextButton.focus();
             } catch (error) {
                 root.classList.remove('wrapped-open');
@@ -93,12 +198,12 @@ if (player instanceof HTMLDialogElement) {
         });
 
         exitButton.addEventListener('click', closePlayer);
-        previousButton.addEventListener('click', () => setSlide(activeSlide - 1));
+        previousButton.addEventListener('click', () => navigateTo(activeSlide - 1));
         nextButton.addEventListener('click', () => {
             if (activeSlide === slides.length - 1) {
                 replay();
             } else {
-                setSlide(activeSlide + 1);
+                navigateTo(activeSlide + 1);
             }
         });
         if (replayButton instanceof HTMLButtonElement) {
@@ -108,6 +213,11 @@ if (player instanceof HTMLDialogElement) {
         player.addEventListener('close', () => {
             root.classList.remove('wrapped-open');
             audio.pause();
+            resetCounters();
+            if (transitionTimer !== null) {
+                window.clearTimeout(transitionTimer);
+                transitionTimer = null;
+            }
             startButton.focus();
         });
 
@@ -121,19 +231,24 @@ if (player instanceof HTMLDialogElement) {
             ) {
                 return;
             }
-            if (event.key === 'ArrowDown' || event.key === 'PageDown') {
+            if (event.key === 'ArrowRight' || event.key === 'PageDown') {
                 event.preventDefault();
-                setSlide(activeSlide + 1);
-            } else if (event.key === 'ArrowUp' || event.key === 'PageUp') {
+                navigateTo(activeSlide + 1);
+            } else if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
                 event.preventDefault();
-                setSlide(activeSlide - 1);
+                navigateTo(activeSlide - 1);
+            } else if (event.key === 'Escape') {
+                closePlayer();
             }
         });
 
         player.addEventListener('wheel', (event) => {
+            const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY)
+                ? event.deltaX
+                : event.deltaY;
             if (
                 !player.open
-                || Math.abs(event.deltaY) < 30
+                || Math.abs(delta) < 30
                 || Date.now() < wheelLockedUntil
                 || (event.target instanceof HTMLElement && event.target.closest('input[type="range"]'))
             ) {
@@ -141,30 +256,18 @@ if (player instanceof HTMLDialogElement) {
             }
             event.preventDefault();
             wheelLockedUntil = Date.now() + 650;
-            setSlide(activeSlide + (event.deltaY > 0 ? 1 : -1));
+            navigateTo(activeSlide + (delta > 0 ? 1 : -1));
         }, { passive: false });
 
-        slidesViewport.addEventListener('pointerdown', (event) => {
-            if (event.target instanceof HTMLElement && event.target.closest('a, button')) {
-                return;
+        slidesViewport.addEventListener('scroll', scheduleScrollSync, { passive: true });
+        slidesViewport.addEventListener('scrollend', () => {
+            if (transitionTimer !== null) {
+                window.clearTimeout(transitionTimer);
+                transitionTimer = null;
             }
-            pointerStart = { x: event.clientX, y: event.clientY };
+            syncSlideFromScroll();
         });
-        slidesViewport.addEventListener('pointerup', (event) => {
-            if (!pointerStart) {
-                return;
-            }
-            const deltaY = event.clientY - pointerStart.y;
-            const deltaX = event.clientX - pointerStart.x;
-            pointerStart = null;
-            if (Math.abs(deltaY) < 55 || Math.abs(deltaY) < Math.abs(deltaX)) {
-                return;
-            }
-            setSlide(activeSlide + (deltaY < 0 ? 1 : -1));
-        });
-        slidesViewport.addEventListener('pointercancel', () => {
-            pointerStart = null;
-        });
+        window.addEventListener('resize', scheduleScrollSync);
 
         const hasAudioSource = Boolean(
             audio.getAttribute('src')
@@ -237,6 +340,10 @@ if (player instanceof HTMLDialogElement) {
             }
         });
 
-        setSlide(0);
+        slides.forEach((slide) => {
+            slide.hidden = false;
+        });
+        updateSlideState(0);
+        slidesViewport.scrollLeft = 0;
     }
 }

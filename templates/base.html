@@ -7,10 +7,12 @@
     <meta name="theme-color" content="#f7eedc">
     <title>{% block title %}Naira Wrapped{% endblock %}</title>
     <meta name="description" content="{% block description %}Turn your bank or wallet statement into a clear, personal story about your year in money.{% endblock %}">
+    <link rel="preload" href="{% static 'fonts/space-grotesk-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{% static 'fonts/dm-sans-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
     {% block extra_head %}{% endblock %}
     <script src="{% static 'js/theme.js' %}"></script>
-    <link rel="stylesheet" href="{% static 'css/site.css' %}">
-    <script src="{% static 'js/site.js' %}" defer></script>
+    <link rel="stylesheet" href="{% static 'css/site.css' %}?v=wrapped-20261206">
+    <script src="{% static 'js/site.js' %}?v=wrapped-20261206" defer></script>
     {% block extra_scripts %}{% endblock %}
 </head>
 <body id="top">

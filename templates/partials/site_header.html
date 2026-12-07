@@ -1,0 +1,16 @@
+<header class="site-header page-width">
+    <a class="brand" href="{% url 'home' %}" aria-label="Naira Wrapped home">
+        <span class="brand-mark" aria-hidden="true">₦W</span>
+        <span class="brand-name"><strong>Naira</strong><span>Wrapped</span></span>
+    </a>
+    <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="primary-navigation" aria-label="Toggle navigation">
+        <span class="menu-toggle-lines" aria-hidden="true"></span>
+    </button>
+    <nav class="site-nav" id="primary-navigation" aria-label="Main navigation">
+        <a href="{% url 'analytics:overview' %}"{% if request.resolver_match and request.resolver_match.namespace == 'analytics' %} aria-current="page"{% endif %}>My activity</a>
+        <a href="{% url 'wrapped:overview' %}"{% if request.resolver_match and request.resolver_match.namespace == 'wrapped' %} aria-current="page"{% endif %}>Wrapped</a>
+        {% include "partials/theme_selector.html" %}
+        <a href="{% url 'home' %}#privacy">Privacy</a>
+        <a class="nav-cta" href="{% url 'statements:upload' %}"{% if request.resolver_match and request.resolver_match.namespace == 'statements' and request.resolver_match.url_name == 'upload' %} aria-current="page"{% endif %}>Upload a statement <span aria-hidden="true">↗</span></a>
+    </nav>
+</header>

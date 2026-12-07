@@ -1,14 +1,131 @@
 from datetime import date
 from decimal import Decimal, ROUND_HALF_UP
+import re
 
 from django.db.models import Count, Max, Min, Q, Sum
-from django.db.models.functions import ExtractYear, TruncDate, TruncMonth
+from django.db.models.functions import (
+    ExtractWeekDay,
+    ExtractYear,
+    TruncDate,
+    TruncMonth,
+)
 from django.utils import timezone
 
 from statements.models import StatementImport
 from transactions.models import Transaction
 
 ZERO = Decimal('0.00')
+WEEKDAYS = (
+    (2, 'Monday', 'Mon'),
+    (3, 'Tuesday', 'Tue'),
+    (4, 'Wednesday', 'Wed'),
+    (5, 'Thursday', 'Thu'),
+    (6, 'Friday', 'Fri'),
+    (7, 'Saturday', 'Sat'),
+    (1, 'Sunday', 'Sun'),
+)
+RECIPIENT_PATTERNS = (
+    re.compile(r'\b(?:beneficiary|recipient)\s*[:=]\s*(.+)$', re.IGNORECASE),
+    re.compile(
+        r'\b(?:transfer|fund\s+transfer|bank\s+transfer|sent|paid|payment)'
+        r'\s+to\s*[:=-]?\s*(.+)$',
+        re.IGNORECASE,
+    ),
+)
+RECIPIENT_METADATA = re.compile(
+    r'\b(?:account(?:\s*(?:number|no|#))?|acct|phone|mobile|'
+    r'ref(?:erence)?|transaction\s*id)\b.*$',
+    re.IGNORECASE,
+)
+RECIPIENT_DIGITS = re.compile(r'(?<!\w)\+?\d[\d ().-]{5,}\d(?!\w)')
+GENERIC_RECIPIENTS = {
+    'account',
+    'bank',
+    'bank account',
+    'other bank',
+    'own account',
+    'self',
+    'transfer',
+    'unknown',
+    'wallet',
+}
+
+
+def _recipient_label(description):
+    for pattern in RECIPIENT_PATTERNS:
+        match = pattern.search(description)
+        if not match:
+            continue
+
+        candidate = RECIPIENT_METADATA.sub('', match.group(1))
+        candidate = RECIPIENT_DIGITS.sub(' ', candidate)
+        candidate = re.split(r'[|;]', candidate, maxsplit=1)[0]
+        words = [
+            word.strip('_-')
+            for word in candidate.split()
+            if not any(character.isdigit() for character in word)
+        ]
+        label = ' '.join(word for word in words if word)
+        label = re.sub(r'[^\w\s’\'-]', ' ', label, flags=re.UNICODE)
+        label = re.sub(r'\s+', ' ', label).strip(' -_.,:')
+        if (
+            2 <= len(label) <= 80
+            and any(character.isalpha() for character in label)
+            and label.casefold() not in GENERIC_RECIPIENTS
+        ):
+            return label
+    return None
+
+
+def _transfer_destination_stories(currency_transactions):
+    destinations = {}
+    rows = currency_transactions.filter(
+        direction=Transaction.Direction.DEBIT,
+        category=Transaction.Category.TRANSFERS,
+        amount__gt=ZERO,
+    ).values('description').annotate(
+        amount=Sum('amount'),
+        transaction_count=Count('pk'),
+    ).order_by()
+    for row in rows:
+        name = _recipient_label(row['description'])
+        if not name:
+            continue
+
+        key = name.casefold()
+        destination = destinations.setdefault(key, {
+            'name': name,
+            'amount': ZERO,
+            'transaction_count': 0,
+        })
+        destination['amount'] += row['amount']
+        destination['transaction_count'] += row['transaction_count']
+
+    ranked_destinations = list(destinations.values())
+    if not ranked_destinations:
+        return None, None
+
+    by_total = sorted(
+        ranked_destinations,
+        key=lambda item: (
+            -item['amount'],
+            -item['transaction_count'],
+            item['name'].casefold(),
+        ),
+    )
+    by_frequency = sorted(
+        ranked_destinations,
+        key=lambda item: (
+            -item['transaction_count'],
+            -item['amount'],
+            item['name'].casefold(),
+        ),
+    )
+    highest_total = dict(by_total[0])
+    most_frequent = dict(by_frequency[0])
+    for destination in (highest_total, most_frequent):
+        destination['amount_display'] = f"{destination['amount']:,.2f}"
+    return highest_total, most_frequent
 
 
 def _bar_height(amount, maximum):
@@ -208,6 +325,63 @@ def _currency_story(transactions, year, currency):
                 'spending_height': _bar_height(spending, monthly_maximum),
             })
 
+    weekday_rows = {
+        row['weekday']: row['transaction_count']
+        for row in currency_transactions.annotate(
+            weekday=ExtractWeekDay(
+                'transaction_date',
+                tzinfo=local_timezone,
+            ),
+        ).values(
+            'weekday',
+        ).annotate(
+            transaction_count=Count('pk'),
+        )
+    }
+    weekday_maximum = max(weekday_rows.values(), default=0)
+    weekday_activity = [
+        {
+            'label': label,
+            'short_label': short_label,
+            'transaction_count': weekday_rows.get(weekday, 0),
+            'height': _bar_height(
+                Decimal(weekday_rows.get(weekday, 0)),
+                Decimal(weekday_maximum),
+            ),
+        }
+        for weekday, label, short_label in WEEKDAYS
+    ]
+    most_active_day = max(
+        weekday_activity,
+        key=lambda item: item['transaction_count'],
+    )
+    most_active_day = {
+        'label': most_active_day['label'],
+        'transaction_count': most_active_day['transaction_count'],
+    }
+
+    active_month_row = currency_transactions.annotate(
+        month=TruncMonth('transaction_date', tzinfo=local_timezone),
+    ).values(
+        'month',
+    ).annotate(
+        transaction_count=Count('pk'),
+    ).order_by(
+        '-transaction_count',
+        'month',
+    ).first()
+    most_active_month = None
+    if active_month_row:
+        month = active_month_row['month']
+        most_active_month = {
+            'label': month.strftime('%B'),
+            'transaction_count': active_month_row['transaction_count'],
+        }
+
+    top_transfer_destination, most_frequent_transfer_destination = (
+        _transfer_destination_stories(currency_transactions)
+    )
+
     largest_transaction = (
         currency_transactions.filter(
             direction=Transaction.Direction.DEBIT,
@@ -241,15 +415,12 @@ def _currency_story(transactions, year, currency):
         else None
     )
 
-    has_transfers = bool(totals['transfer_in'] or totals['transfer_out'])
     slide_count = (
-        4
-        + bool(totals['money_in'])
-        + bool(totals['spending'])
+        3
         + bool(monthly_trend)
         + bool(top_category)
         + bool(largest_outflow)
-        + has_transfers
+        + bool(top_transfer_destination)
     )
     return {
         'year': year,
@@ -270,6 +441,11 @@ def _currency_story(transactions, year, currency):
         'period': period,
         'monthly_trend': monthly_trend,
         'top_category': top_category,
+        'weekday_activity': weekday_activity,
+        'most_active_day': most_active_day,
+        'most_active_month': most_active_month,
+        'top_transfer_destination': top_transfer_destination,
+        'most_frequent_transfer_destination': most_frequent_transfer_destination,
         'peak_month': peak_month,
         'largest_outflow': largest_outflow,
         'slide_count': slide_count,

@@ -11,6 +11,10 @@ _RULES = (
         'bank transfer', 'fund transfer', 'transfer to', 'transfer from',
         'sent to', 'received from', 'p2p',
     )),
+    (Transaction.Category.BETTING, (
+        'bet9ja', 'betking', 'nairabet', 'sportybet', 'betway',
+        '1xbet', 'betting', 'sportsbook',
+    )),
     (Transaction.Category.AIRTIME_DATA, (
         'airtime', 'data bundle', 'data purchase', 'recharge', 'top up',
     )),

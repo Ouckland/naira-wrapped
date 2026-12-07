@@ -27,6 +27,21 @@ if (menuButton && navigation) {
     });
 }
 
+const uploadForm = document.querySelector('[data-upload-form]');
+
+if (uploadForm instanceof HTMLFormElement) {
+    const uploadStatus = uploadForm.querySelector('[data-upload-status]');
+    const submitButton = uploadForm.querySelector('button[type="submit"]');
+
+    if (uploadStatus instanceof HTMLElement && submitButton instanceof HTMLButtonElement) {
+        uploadForm.addEventListener('submit', () => {
+            uploadStatus.hidden = false;
+            uploadForm.setAttribute('aria-busy', 'true');
+            submitButton.disabled = true;
+        });
+    }
+}
+
 const revealElements = document.querySelectorAll('[data-reveal]');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const revealAll = () => revealElements.forEach((element) => element.classList.add('is-visible'));

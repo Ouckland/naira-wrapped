@@ -53,6 +53,8 @@ class GuestStatementUploadTests(TestCase):
         self.assertContains(response, 'class="select-control"')
         self.assertContains(response, 'aria-describedby="statement-file-hint"')
         self.assertContains(response, 'id="statement-file-hint"')
+        self.assertContains(response, 'data-upload-status')
+        self.assertContains(response, 'data-menu-toggle')
 
     def test_guest_can_upload_view_and_delete_private_statement(self):
         upload_url = reverse('statements:upload')

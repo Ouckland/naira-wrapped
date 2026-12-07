@@ -13,6 +13,7 @@ class Transaction(models.Model):
         UNCATEGORIZED = 'uncategorized', 'Uncategorized'
         INCOME = 'income', 'Income'
         TRANSFERS = 'transfers', 'Transfers'
+        BETTING = 'betting', 'Betting'
         FOOD = 'food', 'Food & groceries'
         TRANSPORT = 'transport', 'Transport'
         BILLS = 'bills', 'Bills & utilities'

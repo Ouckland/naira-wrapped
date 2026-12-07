@@ -4,17 +4,7 @@
 {% block description %}Review and confirm statement transactions stored privately for your Naira Wrapped story.{% endblock %}
 
 {% block body %}
-<header class="site-header page-width">
-    <a class="brand" href="{% url 'home' %}" aria-label="Naira Wrapped home">
-        <span class="brand-mark" aria-hidden="true">NW</span>
-        <strong>naira wrapped</strong>
-    </a>
-    <nav class="site-nav" aria-label="Main navigation">
-        {% include "partials/theme_selector.html" %}
-        <a href="{% url 'statements:upload' %}">Upload another</a>
-        <a href="{% url 'home' %}">Back to home</a>
-    </nav>
-</header>
+{% include "partials/site_header.html" %}
 
 <main class="form-page page-width">
     {% if messages %}
@@ -23,8 +13,8 @@
         </div>
     {% endif %}
     <section class="receipt-panel" aria-labelledby="receipt-title">
-        <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true">✳</span> {{ statement.get_institution_display }} <span class="eyebrow-divider">/</span> {{ statement.get_status_display }}</p>
-        <h1 id="receipt-title">Your file is<br><em>in safe hands.</em></h1>
+        <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true">IMPORT</span> {{ statement.get_institution_display }} <span class="eyebrow-divider">/</span> {{ statement.get_status_display }}</p>
+        <h1 id="receipt-title">Your import,<br><em>at a glance.</em></h1>
         <p class="receipt-file"><span aria-hidden="true">▤</span> {{ statement.original_filename }}</p>
         <dl class="receipt-details">
             <div><dt>Format</dt><dd>{{ statement.file_format|upper }}</dd></div>
@@ -79,8 +69,8 @@
                         <tbody>
                             {% for row in transactions %}
                                 <tr>
-                                    <td>{{ row.transaction_date|date:"j M Y, H:i" }}</td>
-                                    <td>
+                                    <td data-label="Date">{{ row.transaction_date|date:"j M Y, H:i" }}</td>
+                                    <td data-label="Description">
                                         {% if row.display_description %}
                                             <span>{{ row.display_description }}</span>
                                             <small class="transaction-source-description">Bank: {{ row.description }}</small>
@@ -88,10 +78,10 @@
                                             {{ row.description }}
                                         {% endif %}
                                     </td>
-                                    <td>{{ row.get_direction_display }}</td>
-                                    <td>{{ row.amount|floatformat:2 }}</td>
-                                    <td>{{ row.currency }}</td>
-                                    <td>
+                                    <td data-label="Direction">{{ row.get_direction_display }}</td>
+                                    <td data-label="Amount">{{ row.amount|floatformat:2 }}</td>
+                                    <td data-label="Currency">{{ row.currency }}</td>
+                                    <td data-label="Category & correction">
                                         {% if row.is_duplicate %}
                                             {{ row.get_category_display }}
                                         {% else %}
@@ -111,7 +101,7 @@
                                             </form>
                                         {% endif %}
                                     </td>
-                                    <td>{% if row.is_duplicate %}Likely duplicate{% else %}Include{% endif %}</td>
+                                    <td data-label="Review">{% if row.is_duplicate %}Likely duplicate{% else %}Include{% endif %}</td>
                                 </tr>
                             {% endfor %}
                         </tbody>
