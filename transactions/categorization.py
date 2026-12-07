@@ -3,6 +3,13 @@ import re
 from .models import Transaction
 
 _RULES = (
+    (Transaction.Category.REFUNDS, (
+        'refund', 'reversal', 'reversed', 'chargeback', 'returned payment',
+    )),
+    (Transaction.Category.SAVINGS, (
+        'savings transfer', 'savings deposit', 'savings contribution',
+        'fixed deposit', 'piggyvest savings', 'cowrywise savings',
+    )),
     (Transaction.Category.BANK_FEES, (
         'bank fee', 'bank charge', 'service charge', 'transaction fee',
         'sms alert fee', 'stamp duty', 'maintenance fee',

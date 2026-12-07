@@ -11,6 +11,8 @@ class CategorySuggestionTests(SimpleTestCase):
             ('Uber trip', Transaction.Direction.DEBIT, Transaction.Category.TRANSPORT),
             ('MTN data bundle', Transaction.Direction.DEBIT, Transaction.Category.AIRTIME_DATA),
             ('SportyBet deposit', Transaction.Direction.DEBIT, Transaction.Category.BETTING),
+            ('Merchant refund', Transaction.Direction.CREDIT, Transaction.Category.REFUNDS),
+            ('Savings contribution', Transaction.Direction.DEBIT, Transaction.Category.SAVINGS),
             ('House rent', Transaction.Direction.DEBIT, Transaction.Category.HOUSING),
             ('School fees', Transaction.Direction.DEBIT, Transaction.Category.EDUCATION),
             ('Bank transaction fee', Transaction.Direction.DEBIT, Transaction.Category.BANK_FEES),

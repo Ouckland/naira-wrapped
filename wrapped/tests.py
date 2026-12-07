@@ -69,6 +69,10 @@ class WrappedStoryTests(TestCase):
         description,
         transaction_date,
         amount='9000',
+        direction=Transaction.Direction.DEBIT,
+        category=Transaction.Category.FOOD,
+        currency='NGN',
+        has_time=False,
         confirmed=True,
         duplicate=False,
     ):
@@ -78,9 +82,10 @@ class WrappedStoryTests(TestCase):
             transaction_date=transaction_date,
             description=description,
             amount=Decimal(amount),
-            direction=Transaction.Direction.DEBIT,
-            category=Transaction.Category.FOOD,
-            currency='NGN',
+            direction=direction,
+            category=category,
+            currency=currency,
+            has_time=has_time,
             is_confirmed=confirmed,
             is_duplicate=duplicate,
         )
@@ -106,8 +111,10 @@ class WrappedStoryTests(TestCase):
             statement,
             source_row=102,
             description='Previous local year',
-            transaction_date=timezone.make_aware(datetime(2024, 12, 31, 23, 30)),
             amount='7000',
+            transaction_date=timezone.make_aware(
+                datetime(2024, 12, 31, 23, 30),
+            ),
         )
         preview = self.create_statement(
             guest_hash,
@@ -150,10 +157,9 @@ class WrappedStoryTests(TestCase):
         self.assertEqual([story['currency'] for story in stories], ['NGN', 'USD'])
 
         naira = stories[0]
-        self.assertEqual(naira['money_in'], Decimal('1000'))
-        self.assertEqual(naira['spending'], Decimal('800'))
-        self.assertEqual(naira['net_flow'], Decimal('200'))
-        self.assertEqual(naira['transfer_in'], Decimal('50'))
+        self.assertEqual(naira['recorded_credits'], Decimal('1050'))
+        self.assertEqual(naira['recorded_debits'], Decimal('900'))
+        self.assertEqual(naira['classified_spending'], Decimal('800'))
         self.assertEqual(naira['transfer_out'], Decimal('100'))
         self.assertEqual(naira['transaction_count'], 5)
         self.assertEqual(naira['active_days'], 5)
@@ -165,43 +171,80 @@ class WrappedStoryTests(TestCase):
         self.assertEqual(naira['top_category']['name'], 'Food & groceries')
         self.assertEqual(naira['top_category']['amount'], Decimal('500'))
         self.assertEqual(naira['top_category']['share_percent'], 63)
-        self.assertEqual(naira['peak_month']['label'], 'January')
-        self.assertEqual(naira['peak_month']['amount'], Decimal('500'))
-        self.assertEqual(naira['largest_outflow']['amount'], Decimal('500'))
-        self.assertEqual(naira['largest_outflow']['date'], date(2025, 1, 5))
-        self.assertEqual(len(naira['monthly_trend']), 12)
-        self.assertEqual(naira['monthly_trend'][0]['money_in'], Decimal('1000'))
-        self.assertEqual(naira['monthly_trend'][0]['spending'], Decimal('500'))
-        self.assertEqual(naira['monthly_trend'][0]['money_in_height'], 100)
-        self.assertEqual(naira['monthly_trend'][0]['spending_height'], 50)
-        self.assertEqual(naira['monthly_trend'][1]['spending'], Decimal('300'))
-        self.assertEqual(naira['monthly_trend'][1]['spending_height'], 30)
-        self.assertEqual(naira['monthly_trend'][2]['spending_height'], 0)
-        self.assertEqual(naira['slide_count'], 6)
-        self.assertEqual(naira['most_active_day'], {
-            'label': 'Saturday',
-            'transaction_count': 2,
-        })
+        self.assertEqual(
+            naira['peak_spending_month']['label'],
+            'January',
+        )
+        self.assertEqual(naira['peak_spending_month']['amount'], Decimal('500'))
+        self.assertEqual(naira['largest_debit']['amount'], Decimal('500'))
+        self.assertEqual(naira['largest_credit']['amount'], Decimal('1000'))
+        self.assertEqual(naira['largest_debit']['date'], date(2025, 1, 5))
+        self.assertEqual(len(naira['monthly_activity']), 3)
+        self.assertEqual(
+            naira['monthly_activity'][0]['recorded_credits'],
+            Decimal('1000'),
+        )
+        self.assertEqual(
+            naira['monthly_activity'][0]['recorded_debits'],
+            Decimal('500'),
+        )
+        self.assertEqual(
+            naira['monthly_activity'][2]['classified_spending'],
+            Decimal('0.00'),
+        )
+        self.assertEqual(naira['busiest_day']['date'], date(2025, 1, 1))
+        self.assertEqual(naira['busiest_day']['transaction_count'], 1)
         self.assertEqual(naira['most_active_month'], {
             'label': 'January',
             'transaction_count': 2,
         })
-        self.assertEqual(len(naira['weekday_activity']), 7)
+        self.assertEqual(naira['plot_twist']['previous_label'], 'January')
+        self.assertEqual(naira['plot_twist']['current_label'], 'February')
+        self.assertEqual(naira['plot_twist']['change_direction'], 'down')
+        self.assertIsNone(naira['after_dark'])
+        self.assertFalse(naira['personality'])
+        self.assertEqual(
+            [slide['kind'] for slide in naira['slides']],
+            [
+                'opening',
+                'big-picture',
+                'largest-debit',
+                'largest-credit',
+                'largest-transfer',
+                'busiest-day',
+                'spending-category',
+                'expensive-month',
+                'monthly-rhythm',
+                'plot-twist',
+                'finale',
+            ],
+        )
+        self.assertEqual(naira['slide_count'], len(naira['slides']))
 
         dollars = stories[1]
-        self.assertEqual(dollars['money_in'], Decimal('0.00'))
-        self.assertEqual(dollars['spending'], Decimal('25'))
+        self.assertEqual(dollars['recorded_credits'], Decimal('0.00'))
+        self.assertEqual(dollars['recorded_debits'], Decimal('25'))
+        self.assertEqual(dollars['classified_spending'], Decimal('25'))
         self.assertEqual(dollars['currency'], 'USD')
-        self.assertEqual(dollars['slide_count'], 6)
+        self.assertEqual(
+            [slide['kind'] for slide in dollars['slides']],
+            [
+                'opening',
+                'big-picture',
+                'largest-debit',
+                'busiest-day',
+                'spending-category',
+                'expensive-month',
+                'monthly-rhythm',
+                'finale',
+            ],
+        )
 
         latest_year_story = build_wrapped_stories(guest_hash, 2026)[0]
         self.assertIsNone(latest_year_story['top_category'])
-        self.assertIsNone(latest_year_story['peak_month'])
-        self.assertIsNone(latest_year_story['largest_outflow'])
-        self.assertEqual(latest_year_story['slide_count'], 4)
-
-        latest_response = self.client.get(reverse('wrapped:overview'))
-        self.assertContains(latest_response, 'Your 2026 Wrapped')
+        self.assertIsNone(latest_year_story['peak_spending_month'])
+        self.assertIsNone(latest_year_story['largest_debit'])
+        self.assertEqual(latest_year_story['slide_count'], 6)
 
         response = self.client.get(
             reverse('wrapped:overview'),
@@ -209,25 +252,172 @@ class WrappedStoryTests(TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertIn('no-store', response['Cache-Control'])
-        self.assertContains(response, 'Food &amp; groceries')
-        self.assertContains(response, 'January')
-        self.assertContains(response, 'YOUR MOST ACTIVE DAY')
-        self.assertContains(response, 'data-wrapped-progress')
-        self.assertContains(response, 'Swipe sideways')
-        self.assertContains(response, 'From the statements you shared')
-        self.assertNotContains(response, '7,000.00')
+        self.assertContains(response, 'Let’s talk about')
+        self.assertContains(response, 'Recorded credits')
+        self.assertContains(response, 'Recorded debits')
+        self.assertContains(response, '1,050.00')
+        self.assertContains(response, '900.00')
+        self.assertContains(response, 'YOUR BUSIEST DAY')
+        self.assertContains(response, 'YOUR FINANCIAL RHYTHM')
         self.assertEqual(
-            response.content.count(b'data-wrapped-slide aria-labelledby='),
+            response.content.count(b'data-slide-kind='),
             naira['slide_count'],
         )
-        self.assertContains(response, 'data-wrapped-audio preload="none"')
-        self.assertContains(response, 'data-audio-play disabled')
-        self.assertContains(response, 'Your story works without audio.')
+        self.assertNotContains(response, '7,000.00')
+        self.assertNotContains(response, 'Other guest row')
 
         anonymous_browser = self.client_class()
         empty_response = anonymous_browser.get(reverse('wrapped:overview'))
         self.assertContains(empty_response, 'Nothing to wrap yet')
         self.assertNotContains(empty_response, 'Salary payroll')
+
+    def test_story_contains_all_eligible_moments_and_separates_transfer_rankings(self):
+        statement = self.create_imported_statement()
+        guest_hash = statement.guest_session_hash
+        for month in range(1, 13):
+            self.add_transaction(
+                statement,
+                source_row=100 + month,
+                description=f'Merchant purchase {month}',
+                amount=str(700 + month * 100),
+                transaction_date=timezone.make_aware(
+                    datetime(2025, month, 10, 23, 15),
+                ),
+                has_time=True,
+            )
+        self.add_transaction(
+            statement,
+            source_row=120,
+            description='Salary payroll',
+            amount='9000',
+            direction=Transaction.Direction.CREDIT,
+            category=Transaction.Category.INCOME,
+            transaction_date=timezone.make_aware(datetime(2025, 8, 20, 12)),
+        )
+        for index in range(5):
+            self.add_transaction(
+                statement,
+                source_row=130 + index,
+                description='Transfer to Ada Example 080 123 4567',
+                amount='100',
+                category=Transaction.Category.TRANSFERS,
+                has_time=True,
+                transaction_date=timezone.make_aware(
+                    datetime(2025, index + 1, 15, 14),
+                ),
+            )
+        self.add_transaction(
+            statement,
+            source_row=140,
+            description='Transfer to Bola Example account number 12345678',
+            amount='600',
+            category=Transaction.Category.TRANSFERS,
+            has_time=True,
+            transaction_date=timezone.make_aware(datetime(2025, 6, 15, 14)),
+        )
+
+        story = next(
+            item for item in build_wrapped_stories(guest_hash, 2025)
+            if item['currency'] == 'NGN'
+        )
+
+        self.assertEqual(
+            [slide['kind'] for slide in story['slides']],
+            [
+                'opening',
+                'big-picture',
+                'largest-debit',
+                'largest-credit',
+                'largest-transfer',
+                'recipients',
+                'busiest-day',
+                'spending-category',
+                'expensive-month',
+                'after-dark',
+                'monthly-rhythm',
+                'plot-twist',
+                'personality',
+                'finale',
+            ],
+        )
+        self.assertEqual(story['slide_count'], 14)
+        self.assertEqual(story['highest_total_destination']['name'], 'Bola Example')
+        self.assertEqual(
+            story['highest_total_destination']['amount'],
+            Decimal('600'),
+        )
+        self.assertEqual(story['most_frequent_destination']['name'], 'Ada Example')
+        self.assertEqual(
+            story['most_frequent_destination']['transaction_count'],
+            5,
+        )
+        self.assertEqual(story['largest_transfer']['recipient'], 'Bola Example')
+        self.assertEqual(story['after_dark']['transaction_count'], 12)
+        self.assertEqual(story['after_dark']['timestamped_count'], 18)
+        self.assertEqual(story['after_dark']['share_percent'], 67)
+        self.assertEqual(story['peak_spending_month']['activity_month_count'], 12)
+        self.assertEqual(
+            story['personality'][0]['label'],
+            'The Midnight Mover',
+        )
+
+        response = self.client.get(
+            reverse('wrapped:overview'),
+            {'year': 2025, 'currency': 'NGN'},
+        )
+        self.assertContains(response, 'Bola Example')
+        self.assertContains(response, 'Ada Example')
+        self.assertContains(response, 'The Midnight Mover')
+        self.assertNotContains(response, '080 123 4567')
+        self.assertNotContains(response, '12345678')
+
+    def test_refunds_savings_and_cash_are_not_classified_as_spending(self):
+        statement = self.create_imported_statement()
+        guest_hash = statement.guest_session_hash
+        extra_rows = (
+            (
+                'Merchant refund',
+                '800',
+                Transaction.Category.REFUNDS,
+            ),
+            (
+                'Savings contribution to account number 99887766',
+                '900',
+                Transaction.Category.SAVINGS,
+            ),
+            (
+                'ATM withdrawal',
+                '1000',
+                Transaction.Category.CASH,
+            ),
+            (
+                'SportyBet deposit',
+                '3000',
+                Transaction.Category.BETTING,
+            ),
+        )
+        for index, (description, amount, category) in enumerate(extra_rows):
+            self.add_transaction(
+                statement,
+                source_row=100 + index,
+                description=description,
+                amount=amount,
+                category=category,
+                transaction_date=timezone.make_aware(
+                    datetime(2025, 4, index + 1),
+                ),
+            )
+
+        story = next(
+            item for item in build_wrapped_stories(guest_hash, 2025)
+            if item['currency'] == 'NGN'
+        )
+
+        self.assertEqual(story['recorded_debits'], Decimal('6600'))
+        self.assertEqual(story['classified_spending'], Decimal('3800'))
+        self.assertEqual(story['top_category']['name'], 'Betting')
+        self.assertEqual(story['top_category']['amount'], Decimal('3000'))
+        self.assertNotIn('99887766', story['largest_debit']['description'])
 
     def test_transfer_story_ranks_clean_destination_labels_without_identifiers(self):
         statement = self.create_imported_statement()
@@ -237,18 +427,15 @@ class WrappedStoryTests(TestCase):
             (102, 'Sent to Bola Example account number 12345678', '300'),
         )
         for source_row, description, amount in transfers:
-            Transaction.objects.create(
-                statement=statement,
+            self.add_transaction(
+                statement,
                 source_row=source_row,
+                description=description,
+                amount=amount,
+                category=Transaction.Category.TRANSFERS,
                 transaction_date=timezone.make_aware(
                     datetime(2025, 3, source_row - 89),
                 ),
-                description=description,
-                amount=Decimal(amount),
-                direction=Transaction.Direction.DEBIT,
-                category=Transaction.Category.TRANSFERS,
-                currency='NGN',
-                is_confirmed=True,
             )
 
         story = next(
@@ -258,17 +445,18 @@ class WrappedStoryTests(TestCase):
             )
             if item['currency'] == 'NGN'
         )
-        self.assertEqual(story['top_transfer_destination']['name'], 'Bola Example')
+
+        self.assertEqual(story['highest_total_destination']['name'], 'Bola Example')
         self.assertEqual(
-            story['top_transfer_destination']['amount'],
+            story['highest_total_destination']['amount'],
             Decimal('300'),
         )
         self.assertEqual(
-            story['most_frequent_transfer_destination']['name'],
+            story['most_frequent_destination']['name'],
             'Ada Example',
         )
         self.assertEqual(
-            story['most_frequent_transfer_destination']['transaction_count'],
+            story['most_frequent_destination']['transaction_count'],
             2,
         )
 
@@ -280,30 +468,6 @@ class WrappedStoryTests(TestCase):
         self.assertContains(response, 'Ada Example')
         self.assertNotContains(response, '080 123 4567')
         self.assertNotContains(response, '12345678')
-
-    def test_betting_can_become_the_largest_spending_category(self):
-        statement = self.create_imported_statement()
-        Transaction.objects.create(
-            statement=statement,
-            source_row=100,
-            transaction_date=timezone.make_aware(datetime(2025, 6, 1)),
-            description='SportyBet deposit',
-            amount=Decimal('3000'),
-            direction=Transaction.Direction.DEBIT,
-            category=Transaction.Category.BETTING,
-            currency='NGN',
-            is_confirmed=True,
-        )
-
-        story = next(
-            item for item in build_wrapped_stories(
-                statement.guest_session_hash,
-                2025,
-            )
-            if item['currency'] == 'NGN'
-        )
-        self.assertEqual(story['top_category']['name'], 'Betting')
-        self.assertEqual(story['top_category']['amount'], Decimal('3000'))
 
     def test_invalid_year_and_currency_are_reported(self):
         self.create_imported_statement()

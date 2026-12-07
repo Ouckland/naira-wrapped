@@ -274,6 +274,25 @@ class GuestStatementUploadTests(TestCase):
             'Description is missing.',
         )
 
+    def test_parser_marks_only_rows_with_an_explicit_time(self):
+        statement = self.upload_csv(
+            'date,description,amount,direction\n'
+            '2025-01-01,Date only,100,debit\n'
+            '2025-01-02 22:15:00,Evening transaction,200,debit\n'
+            '2025-01-03T00:00:00,Explicit midnight,300,debit\n'
+        )
+
+        self.process(statement)
+
+        self.assertEqual(
+            list(
+                Transaction.objects.filter(statement=statement)
+                .order_by('source_row')
+                .values_list('has_time', flat=True)
+            ),
+            [False, True, True],
+        )
+
     def test_guest_can_override_category_and_display_name_without_changing_source_data(self):
         statement = self.upload_csv(
             'date,description,amount,direction\n'

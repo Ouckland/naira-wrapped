@@ -4,7 +4,7 @@
 {% block title %}{% if story %}Your {{ story.year }} Wrapped — Naira Wrapped{% else %}Your Wrapped — Naira Wrapped{% endif %}{% endblock %}
 {% block description %}A private, year-by-year story built from confirmed transactions in the statements you shared.{% endblock %}
 {% block extra_head %}<meta name="robots" content="noindex, nofollow">{% endblock %}
-{% block extra_scripts %}<script src="{% static 'js/wrapped.js' %}?v=wrapped-20261206" defer></script>{% endblock %}
+{% block extra_scripts %}<script src="{% static 'js/wrapped.js' %}?v=wrapped-story-20261207" defer></script>{% endblock %}
 
 {% block body %}
 {% include "partials/site_header.html" %}
@@ -13,7 +13,7 @@
     <section class="wrapped-intro" aria-labelledby="wrapped-title">
         <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true">YOUR STORY</span> Confirmed activity <span class="eyebrow-divider">/</span> currency by currency</p>
         <h1 id="wrapped-title">Your year,<br><em>in full motion.</em></h1>
-        <p>One year. One currency. A story made from the confirmed transactions you chose to share.</p>
+        <p>One year. One currency at a time. A story made from the confirmed transactions you chose to share.</p>
     </section>
 
     {% if years %}
@@ -51,8 +51,8 @@
                     </div>
                     <div class="wrapped-launch-copy">
                         <p class="eyebrow">{{ story.currency }} <span class="eyebrow-divider">/</span> {{ story.slide_count }} moments</p>
-                        <h2>Your year,<br><em>in motion.</em></h2>
-                        <p>A private, sideways-swipe story. See destination labels, category standouts, and activity patterns without exposing account numbers.</p>
+                        <h2>Your year,<br><em>had a lot to say.</em></h2>
+                        <p>{{ story.transaction_count }} confirmed transactions across {{ story.active_months }} recorded months. A private story of what moved, when, and how—one currency at a time.</p>
                         <button class="button button-dark wrapped-start-button" type="button" data-wrapped-start>Start my Wrapped <span aria-hidden="true">↗</span></button>
                     </div>
                 </div>
@@ -60,8 +60,7 @@
                 <dialog class="wrapped-player" data-wrapped-player aria-labelledby="wrapped-dialog-title">
                     <h2 class="visually-hidden" id="wrapped-dialog-title">{{ story.year }} {{ story.currency }} Wrapped</h2>
                     <div class="wrapped-player-top">
-                        <div class="wrapped-progress-track" role="progressbar" aria-label="Story progress" aria-valuemin="1" aria-valuemax="{{ story.slide_count }}" aria-valuenow="1" data-wrapped-progress>
-                        </div>
+                        <div class="wrapped-progress-track" role="progressbar" aria-label="Story progress" aria-valuemin="1" aria-valuemax="{{ story.slide_count }}" aria-valuenow="1" data-wrapped-progress></div>
                         <div class="wrapped-player-meta">
                             <p>{{ story.year }} <span aria-hidden="true">·</span> {{ story.currency }}</p>
                             <p data-wrapped-status aria-live="polite">Slide 1 of {{ story.slide_count }}</p>
@@ -77,164 +76,330 @@
                     </div>
 
                     <div class="wrapped-slides" data-wrapped-slides>
-                        <section class="wrapped-slide wrapped-slide-cover" data-wrapped-slide aria-labelledby="wrapped-cover-heading">
-                            <span class="wrapped-slide-shape" aria-hidden="true"></span>
-                            <p class="wrapped-slide-kicker">A YEAR IN MONEY <span>/</span> {{ story.currency }}</p>
-                            <div class="wrapped-slide-copy">
-                                <span class="wrapped-slide-index" data-wrapped-slide-index>01</span>
-                                <h2 id="wrapped-cover-heading">Your money<br><em>had a story.</em></h2>
-                                <p class="wrapped-slide-subtitle">Let’s unfold {{ story.year }}.</p>
-                                {% if story.period %}
-                                    <p class="wrapped-cover-period">{{ story.period.0|date:"j M Y" }} — {{ story.period.1|date:"j M Y" }}</p>
-                                {% endif %}
-                            </div>
-                            <p class="wrapped-slide-footnote">From the statements you shared—not necessarily every account or every day.</p>
-                        </section>
-
-                        {% if story.monthly_trend %}
-                            <section class="wrapped-slide wrapped-slide-journey" data-wrapped-slide aria-labelledby="wrapped-journey-heading" hidden>
-                                <span class="wrapped-slide-shape" aria-hidden="true"></span>
-                                <p class="wrapped-slide-kicker">THE YEAR, MONTH BY MONTH <span>/</span> {{ story.currency }}</p>
-                                <div class="wrapped-slide-copy">
-                                    <span class="wrapped-slide-index" data-wrapped-slide-index></span>
-                                    <h2 id="wrapped-journey-heading">The shape<br>of your <em>year.</em></h2>
-                                    {% if story.peak_month %}
-                                        <p class="wrapped-peak-note">Your highest recorded debit month was <strong>{{ story.peak_month.label }}</strong>.</p>
-                                    {% endif %}
-                                    <div class="wrapped-month-chart" role="img" aria-label="Monthly recorded credits and debits, in {{ story.currency }}.">
-                                        {% for month in story.monthly_trend %}
-                                            <div class="wrapped-month-column" title="{{ month.label }}: credits {{ month.money_in_display }}, debits {{ month.spending_display }}">
-                                                <div class="wrapped-month-bars">
-                                                    <span class="wrapped-month-bar wrapped-month-bar-in" style="--bar-height: {{ month.money_in_height }}%; --bar-index: {{ forloop.counter }}"></span>
-                                                    <span class="wrapped-month-bar wrapped-month-bar-out" style="--bar-height: {{ month.spending_height }}%; --bar-index: {{ forloop.counter }}"></span>
-                                                </div>
-                                                <span>{{ month.label }}</span>
-                                            </div>
-                                        {% endfor %}
-                                    </div>
-                                    <div class="wrapped-chart-legend" aria-hidden="true"><span><i class="wrapped-legend-in"></i>In</span><span><i class="wrapped-legend-out"></i>Out</span></div>
-                                    <table class="visually-hidden">
-                                        <caption>Monthly recorded credits and debits in {{ story.currency }}</caption>
-                                        <thead><tr><th>Month</th><th>Credits</th><th>Debits</th></tr></thead>
-                                        <tbody>
-                                            {% for month in story.monthly_trend %}
-                                                <tr><th>{{ month.label }}</th><td>{{ month.money_in_display }}</td><td>{{ month.spending_display }}</td></tr>
-                                            {% endfor %}
-                                        </tbody>
-                                    </table>
-                                </div>
-                                <p class="wrapped-slide-footnote">A quiet month may mean a statement is missing. Transfers are excluded from this chart.</p>
-                            </section>
-                        {% endif %}
-
-                        {% if story.top_category %}
-                            <section class="wrapped-slide wrapped-slide-category" data-wrapped-slide aria-labelledby="wrapped-category-heading" hidden>
-                                <span class="wrapped-slide-shape" aria-hidden="true"></span>
-                                <p class="wrapped-slide-kicker">YOUR BIGGEST CATEGORIZED GROUP <span>/</span> {{ story.currency }}</p>
-                                <div class="wrapped-slide-copy">
-                                    <span class="wrapped-slide-index" data-wrapped-slide-index></span>
-                                    <h2 id="wrapped-category-heading">Your top category<br>was <em>{{ story.top_category.name }}.</em></h2>
-                                    <strong class="wrapped-hero-number"><span data-count-up data-count-value="{{ story.top_category.share_percent }}" data-count-final="{{ story.top_category.share_percent }}" data-count-decimals="0">{{ story.top_category.share_percent }}</span><span>%</span></strong>
-                                    <p class="wrapped-supporting-stat">{{ story.top_category.amount_display }} {{ story.currency }} across {{ story.top_category.transaction_count }} categorized transaction{{ story.top_category.transaction_count|pluralize }}.</p>
-                                </div>
-                                <p class="wrapped-slide-footnote">Share is calculated from categorized, non-transfer debits only.</p>
-                            </section>
-                        {% endif %}
-
-                        {% if story.largest_outflow %}
-                            <section class="wrapped-slide wrapped-slide-largest" data-wrapped-slide aria-labelledby="wrapped-largest-heading" hidden>
-                                <span class="wrapped-slide-shape" aria-hidden="true"></span>
-                                <p class="wrapped-slide-kicker">THE LARGEST RECORDED OUTFLOW <span>/</span> {{ story.currency }}</p>
-                                <div class="wrapped-slide-copy">
-                                    <span class="wrapped-slide-index" data-wrapped-slide-index></span>
-                                    <h2 id="wrapped-largest-heading">One moment<br><em>stood out.</em></h2>
-                                    <strong class="wrapped-hero-number wrapped-figure"><span data-count-up data-count-value="{{ story.largest_outflow.amount }}" data-count-final="{{ story.largest_outflow.amount_display }}" data-count-decimals="2">{{ story.largest_outflow.amount_display }}</span></strong>
-                                    <p class="wrapped-supporting-stat">Recorded on {{ story.largest_outflow.date|date:"j F Y" }}.</p>
-                                </div>
-                                <p class="wrapped-slide-footnote">Largest confirmed, non-transfer debit. No recipient details are shown for this transaction.</p>
-                            </section>
-                        {% endif %}
-
-                        <section class="wrapped-slide wrapped-slide-rhythm" data-wrapped-slide aria-labelledby="wrapped-rhythm-heading" hidden>
-                            <span class="wrapped-slide-shape" aria-hidden="true"></span>
-                            <p class="wrapped-slide-kicker">YOUR MOST ACTIVE DAY <span>/</span> {{ story.currency }}</p>
-                            <div class="wrapped-slide-copy">
-                                <span class="wrapped-slide-index" data-wrapped-slide-index></span>
-                                <h2 id="wrapped-rhythm-heading">You moved most<br>on <em>{{ story.most_active_day.label }}.</em></h2>
-                                <p class="wrapped-supporting-stat">
-                                    {% if story.most_active_month %}
-                                        {{ story.most_active_day.transaction_count }} transactions landed on {{ story.most_active_day.label }}. {{ story.most_active_month.label }} was your busiest month, with {{ story.most_active_month.transaction_count }} transactions.
-                                    {% else %}
-                                        {{ story.most_active_day.transaction_count }} transactions landed on {{ story.most_active_day.label }}.
-                                    {% endif %}
-                                </p>
-                                <div class="wrapped-weekday-chart" role="img" aria-label="Confirmed transaction counts by weekday. Most active: {{ story.most_active_day.label }}.">
-                                    {% for weekday in story.weekday_activity %}
-                                        <div class="wrapped-weekday-column{% if weekday.label == story.most_active_day.label %} is-peak{% endif %}">
-                                            <span class="wrapped-weekday-bar" style="--bar-height: {{ weekday.height }}%"></span>
-                                            <span>{{ weekday.short_label }}</span>
+                        {% for slide in story.slides %}
+                            {% if slide.kind == "opening" %}
+                                <section class="wrapped-slide wrapped-slide--opening" data-wrapped-slide data-slide-kind="opening" aria-labelledby="wrapped-opening-heading" hidden>
+                                    <p class="wrapped-slide-kicker">NAIRA WRAPPED <span>/</span> {{ slide.currency }}{% if slide.currency_count > 1 %} <span>/</span> CURRENCY {{ forloop.counter }} OF {{ slide.currency_count }}{% endif %}</p>
+                                    <div class="opening-stage">
+                                        <span class="opening-year" aria-hidden="true">{{ slide.year }}</span>
+                                        <svg class="opening-constellation" viewBox="0 0 600 360" aria-hidden="true">
+                                            <path d="M40 280C145 55 210 310 300 150S445 40 565 235"></path>
+                                            <circle cx="40" cy="280" r="5"></circle><circle cx="210" cy="215" r="4"></circle>
+                                            <circle cx="300" cy="150" r="7"></circle><circle cx="435" cy="111" r="4"></circle>
+                                            <circle cx="565" cy="235" r="6"></circle>
+                                        </svg>
+                                        <div class="opening-copy">
+                                            <span class="wrapped-slide-index" data-wrapped-slide-index></span>
+                                            <h2 id="wrapped-opening-heading">Your year<br><em>had a lot to say.</em></h2>
+                                            <p class="wrapped-slide-subtitle">A personal story from your recorded money moves.</p>
                                         </div>
-                                    {% endfor %}
-                                </div>
-                            </div>
-                            <p class="wrapped-slide-footnote">Counts include confirmed, non-duplicate activity across all categories, including transfers.</p>
-                        </section>
-
-                        {% if story.top_transfer_destination %}
-                            <section class="wrapped-slide wrapped-slide-transfers" data-wrapped-slide aria-labelledby="wrapped-transfers-heading" hidden>
-                                <span class="wrapped-slide-shape" aria-hidden="true"></span>
-                                <p class="wrapped-slide-kicker">YOUR TRANSFER DESTINATIONS <span>/</span> {{ story.currency }}</p>
-                                <div class="wrapped-slide-copy">
-                                    <span class="wrapped-slide-index" data-wrapped-slide-index></span>
-                                    <h2 id="wrapped-transfers-heading">Most sent to<br><em>{{ story.top_transfer_destination.name }}.</em></h2>
-                                    <div class="wrapped-destination-details">
-                                        <p>
-                                            <span>Highest total sent</span>
-                                            <strong><span data-count-up data-count-value="{{ story.top_transfer_destination.amount }}" data-count-final="{{ story.top_transfer_destination.amount_display }}" data-count-decimals="2">{{ story.top_transfer_destination.amount_display }}</span> {{ story.currency }}</strong>
-                                        </p>
-                                        <p>
-                                            <span>Transfers to this destination</span>
-                                            <strong>{{ story.top_transfer_destination.transaction_count }}</strong>
-                                        </p>
+                                        <div class="opening-stats">
+                                            <p><strong><span data-count-up data-count-value="{{ slide.transaction_count }}" data-count-final="{{ slide.transaction_count }}" data-count-decimals="0">{{ slide.transaction_count }}</span></strong><span>transactions</span></p>
+                                            <p><strong><span data-count-up data-count-value="{{ slide.active_months }}" data-count-final="{{ slide.active_months }}" data-count-decimals="0">{{ slide.active_months }}</span></strong><span>months recorded</span></p>
+                                            <p><strong><span data-count-up data-count-value="{{ slide.currency_count }}" data-count-final="{{ slide.currency_count }}" data-count-decimals="0">{{ slide.currency_count }}</span></strong><span>{% if slide.currency_count == 1 %}currency{% else %}currencies{% endif %} detected</span></p>
+                                        </div>
+                                        {% if slide.period %}
+                                            <p class="wrapped-slide-footnote">Coverage in these statements: {{ slide.period.0|date:"j M Y" }} — {{ slide.period.1|date:"j M Y" }}. Not necessarily every account or every day.</p>
+                                        {% endif %}
                                     </div>
-                                    {% if story.most_frequent_transfer_destination.name == story.top_transfer_destination.name %}
-                                        <p class="wrapped-supporting-stat">This was also your most frequent identifiable transfer destination.</p>
-                                    {% else %}
-                                        <p class="wrapped-supporting-stat">Your most frequent identifiable destination was {{ story.most_frequent_transfer_destination.name }}, with {{ story.most_frequent_transfer_destination.transaction_count }} transfers.</p>
-                                    {% endif %}
-                                </div>
-                                <p class="wrapped-slide-footnote">Destination labels are cleaned from transfer descriptions; account and phone numbers are never shown. Unclear descriptions are excluded.</p>
-                            </section>
-                        {% endif %}
+                                    <span class="opening-orbit opening-orbit--one" aria-hidden="true"></span>
+                                    <span class="opening-orbit opening-orbit--two" aria-hidden="true"></span>
+                                </section>
 
-                        <section class="wrapped-slide wrapped-slide-close" data-wrapped-slide aria-labelledby="wrapped-close-heading" hidden>
-                            <span class="wrapped-slide-shape" aria-hidden="true"></span>
-                            <p class="wrapped-slide-kicker">YOUR YEAR, YOUR POINT OF VIEW <span>/</span> {{ story.year }}</p>
-                            <div class="wrapped-slide-copy">
-                                <span class="wrapped-slide-index" data-wrapped-slide-index></span>
-                                <h2 id="wrapped-close-heading">That was<br><em>your year.</em></h2>
-                                <p class="wrapped-supporting-stat">A story from the transactions you chose to share. Keep noticing what matters.</p>
-                            </div>
-                            <button class="wrapped-replay-link" type="button" data-wrapped-replay>Replay your story <span aria-hidden="true">↻</span></button>
-                        </section>
+                            {% elif slide.kind == "big-picture" %}
+                                <section class="wrapped-slide wrapped-slide--big-picture" data-wrapped-slide data-slide-kind="big-picture" aria-labelledby="wrapped-big-picture-heading" hidden>
+                                    <p class="wrapped-slide-kicker">THE BIG PICTURE <span>/</span> {{ slide.currency }}</p>
+                                    <div class="big-picture-stage">
+                                        <span class="wrapped-slide-index" data-wrapped-slide-index></span>
+                                        <h2 id="wrapped-big-picture-heading">Let’s talk about<br><em>your money.</em></h2>
+                                        <div class="money-poles">
+                                            <div class="money-pole money-pole--credits">
+                                                <span class="money-pole-label">Recorded credits</span>
+                                                <strong><span data-count-up data-count-value="{{ slide.recorded_credits }}" data-count-final="{{ slide.recorded_credits_display }}" data-count-decimals="2">{{ slide.recorded_credits_display }}</span></strong>
+                                                <span class="money-pole-mark" aria-hidden="true">↗</span>
+                                            </div>
+                                            <div class="money-pole money-pole--debits">
+                                                <span class="money-pole-label">Recorded debits</span>
+                                                <strong><span data-count-up data-count-value="{{ slide.recorded_debits }}" data-count-final="{{ slide.recorded_debits_display }}" data-count-decimals="2">{{ slide.recorded_debits_display }}</span></strong>
+                                                <span class="money-pole-mark" aria-hidden="true">↘</span>
+                                            </div>
+                                        </div>
+                                        <p class="big-picture-count">{{ slide.transaction_count }} recorded transactions</p>
+                                    </div>
+                                    <p class="wrapped-slide-footnote">Credits and debits are totals of recorded transactions—not automatically income or spending.</p>
+                                </section>
+
+                            {% elif slide.kind == "largest-debit" %}
+                                <section class="wrapped-slide wrapped-slide--largest-debit" data-wrapped-slide data-slide-kind="largest-debit" aria-labelledby="wrapped-largest-debit-heading" hidden>
+                                    <p class="wrapped-slide-kicker">YOUR BIGGEST MONEY MOVE <span>/</span> {{ slide.currency }}</p>
+                                    <div class="debit-stage">
+                                        <span class="wrapped-slide-index" data-wrapped-slide-index></span>
+                                        <p class="debit-prelude">That was one<br>serious transaction.</p>
+                                        <strong class="debit-amount"><span data-count-up data-count-value="{{ slide.amount }}" data-count-final="{{ slide.amount_display }}" data-count-decimals="2">{{ slide.amount_display }}</span></strong>
+                                        <div class="debit-detail">
+                                            <span class="debit-flare" aria-hidden="true">−</span>
+                                            <h2 id="wrapped-largest-debit-heading">{{ slide.description }}</h2>
+                                            <time datetime="{{ slide.date|date:'Y-m-d' }}">{{ slide.date|date:"j F Y" }}</time>
+                                        </div>
+                                    </div>
+                                    <p class="wrapped-slide-footnote">Your largest recorded debit in {{ slide.currency }}. It may be a transfer or another money movement—not necessarily a purchase.</p>
+                                </section>
+
+                            {% elif slide.kind == "largest-credit" %}
+                                <section class="wrapped-slide wrapped-slide--largest-credit" data-wrapped-slide data-slide-kind="largest-credit" aria-labelledby="wrapped-largest-credit-heading" hidden>
+                                    <p class="wrapped-slide-kicker">A BIG MOMENT IN <span>/</span> {{ slide.currency }}</p>
+                                    <div class="credit-stage">
+                                        <span class="wrapped-slide-index" data-wrapped-slide-index></span>
+                                        <svg class="credit-spark" viewBox="0 0 640 220" aria-hidden="true">
+                                            <path d="M0 180C86 176 77 103 164 129S254 92 320 100 423 42 478 76 569 15 640 23"></path>
+                                        </svg>
+                                        <p class="credit-prelude">Money came in.</p>
+                                        <strong class="credit-amount"><span data-count-up data-count-value="{{ slide.amount }}" data-count-final="{{ slide.amount_display }}" data-count-decimals="2">{{ slide.amount_display }}</span></strong>
+                                        <h2 id="wrapped-largest-credit-heading">{{ slide.description }}</h2>
+                                        <time datetime="{{ slide.date|date:'Y-m-d' }}">{{ slide.date|date:"j F Y" }}</time>
+                                    </div>
+                                    <p class="wrapped-slide-footnote">Your largest recorded credit. The description does not prove that it was salary or income.</p>
+                                </section>
+
+                            {% elif slide.kind == "largest-transfer" %}
+                                <section class="wrapped-slide wrapped-slide--money-mover" data-wrapped-slide data-slide-kind="largest-transfer" aria-labelledby="wrapped-money-mover-heading" hidden>
+                                    <p class="wrapped-slide-kicker">THE MONEY MOVER <span>/</span> {{ slide.currency }}</p>
+                                    <div class="transfer-stage">
+                                        <span class="wrapped-slide-index" data-wrapped-slide-index></span>
+                                        <h2 id="wrapped-money-mover-heading">One transfer<br><em>stood out.</em></h2>
+                                        <div class="transfer-flow" aria-label="Outgoing transfer flow">
+                                            <span class="transfer-node transfer-node--you">YOU</span>
+                                            <svg viewBox="0 0 400 80" aria-hidden="true"><path d="M12 40h360m-25-25 25 25-25 25"></path><circle cx="100" cy="40" r="5"></circle><circle cx="202" cy="40" r="7"></circle><circle cx="305" cy="40" r="5"></circle></svg>
+                                            <span class="transfer-node transfer-node--recipient">{{ slide.recipient|default:"A recipient" }}</span>
+                                        </div>
+                                        <strong class="transfer-amount"><span data-count-up data-count-value="{{ slide.amount }}" data-count-final="{{ slide.amount_display }}" data-count-decimals="2">{{ slide.amount_display }}</span> <small>{{ slide.currency }}</small></strong>
+                                        <time datetime="{{ slide.date|date:'Y-m-d' }}">{{ slide.date|date:"j F Y" }}</time>
+                                    </div>
+                                    <p class="wrapped-slide-footnote">Largest categorized outgoing transfer. Recipient text is cleaned; account and phone details are omitted.</p>
+                                </section>
+
+                            {% elif slide.kind == "recipients" %}
+                                <section class="wrapped-slide wrapped-slide--recipients" data-wrapped-slide data-slide-kind="recipients" aria-labelledby="wrapped-recipients-heading" hidden>
+                                    <p class="wrapped-slide-kicker">YOUR PEOPLE COLLECTED <span>/</span> {{ slide.currency }}</p>
+                                    <div class="recipients-stage">
+                                        <div class="recipients-heading">
+                                            <span class="wrapped-slide-index" data-wrapped-slide-index></span>
+                                            <h2 id="wrapped-recipients-heading">Your money knew<br>where to <em>go.</em></h2>
+                                            <p>Identifiable outgoing transfers, told two ways.</p>
+                                        </div>
+                                        <ol class="recipient-leaderboard">
+                                            {% for recipient in slide.rankings %}
+                                                <li class="recipient-row{% if recipient.name == slide.highest_total.name %} is-total-leader{% endif %}">
+                                                    <span class="recipient-rank">0{{ forloop.counter }}</span>
+                                                    <span class="recipient-name">{{ recipient.name }}{% if recipient.name == slide.highest_total.name %}<em>Most received</em>{% endif %}</span>
+                                                    <span class="recipient-frequency"><span data-count-up data-count-value="{{ recipient.transaction_count }}" data-count-final="{{ recipient.transaction_count }}" data-count-decimals="0">{{ recipient.transaction_count }}</span> transfer{{ recipient.transaction_count|pluralize }}</span>
+                                                    <strong><span data-count-up data-count-value="{{ recipient.amount }}" data-count-final="{{ recipient.amount_display }}" data-count-decimals="2">{{ recipient.amount_display }}</span> <small>{{ slide.currency }}</small></strong>
+                                                </li>
+                                            {% endfor %}
+                                        </ol>
+                                        <div class="recipient-distinction">
+                                            <p><span>Most frequent</span><strong>{{ slide.most_frequent.name }}</strong><small>{{ slide.most_frequent.transaction_count }} transfers</small></p>
+                                            <p><span>Highest total</span><strong>{{ slide.highest_total.name }}</strong><small>{{ slide.highest_total.amount_display }} {{ slide.currency }}</small></p>
+                                        </div>
+                                    </div>
+                                    <p class="wrapped-slide-footnote">Rankings use only recognizable, cleaned recipient labels. Unclear descriptions and identifiers are excluded.</p>
+                                </section>
+
+                            {% elif slide.kind == "busiest-day" %}
+                                <section class="wrapped-slide wrapped-slide--busiest-day" data-wrapped-slide data-slide-kind="busiest-day" aria-labelledby="wrapped-busiest-day-heading" hidden>
+                                    <p class="wrapped-slide-kicker">YOUR BUSIEST DAY <span>/</span> {{ slide.currency }}</p>
+                                    <div class="calendar-stage">
+                                        <div class="calendar-date">
+                                            <span class="wrapped-slide-index" data-wrapped-slide-index></span>
+                                            <span class="calendar-month">{{ slide.date|date:"F" }}</span>
+                                            <strong>{{ slide.date|date:"j" }}</strong>
+                                            <span class="calendar-year">{{ slide.date|date:"Y" }}</span>
+                                        </div>
+                                        <div class="calendar-story">
+                                            <h2 id="wrapped-busiest-day-heading">You were really<br><em>active that day.</em></h2>
+                                            <strong class="calendar-count" data-count-up data-count-value="{{ slide.transaction_count }}" data-count-final="{{ slide.transaction_count }}" data-count-decimals="0">{{ slide.transaction_count }}</strong>
+                                            <p>recorded transaction{{ slide.transaction_count|pluralize }} on {{ slide.date|date:"j F Y" }}</p>
+                                            <div class="calendar-totals">
+                                                <span>Credits <strong><span data-count-up data-count-value="{{ slide.recorded_credits }}" data-count-final="{{ slide.recorded_credits_display }}" data-count-decimals="2">{{ slide.recorded_credits_display }}</span></strong></span>
+                                                <span>Debits <strong><span data-count-up data-count-value="{{ slide.recorded_debits }}" data-count-final="{{ slide.recorded_debits_display }}" data-count-decimals="2">{{ slide.recorded_debits_display }}</span></strong></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <p class="wrapped-slide-footnote">A count of confirmed transactions on the busiest recorded date—not a measure of how much you spent.</p>
+                                </section>
+
+                            {% elif slide.kind == "spending-category" %}
+                                <section class="wrapped-slide wrapped-slide--category" data-wrapped-slide data-slide-kind="spending-category" aria-labelledby="wrapped-category-heading" hidden>
+                                    <p class="wrapped-slide-kicker">THE SPENDING CHAMPION <span>/</span> {{ slide.currency }}</p>
+                                    <div class="category-stage">
+                                        <span class="wrapped-slide-index" data-wrapped-slide-index></span>
+                                        <div class="category-orbit" aria-hidden="true">
+                                            <svg viewBox="0 0 120 120"><circle class="category-orbit-track" cx="60" cy="60" r="48" pathLength="100"></circle><circle class="category-orbit-fill" cx="60" cy="60" r="48" pathLength="100" stroke-dasharray="{{ slide.category.share_percent }} 100"></circle></svg>
+                                            <span><span data-count-up data-count-value="{{ slide.category.share_percent }}" data-count-final="{{ slide.category.share_percent }}" data-count-decimals="0">{{ slide.category.share_percent }}</span>%</span>
+                                        </div>
+                                        <p class="category-prelude">This category took the crown.</p>
+                                        <h2 id="wrapped-category-heading">{{ slide.category.name }}</h2>
+                                        <strong class="category-amount"><span data-count-up data-count-value="{{ slide.category.amount }}" data-count-final="{{ slide.category.amount_display }}" data-count-decimals="2">{{ slide.category.amount_display }}</span> <small>{{ slide.currency }}</small></strong>
+                                        <p class="category-support">{{ slide.category.transaction_count }} classified outgoing transactions · {{ slide.category.share_percent }}% of classified spend</p>
+                                    </div>
+                                    <p class="wrapped-slide-footnote">Transfers, refunds, savings movements, cash withdrawals, and uncategorized debits are not counted as ordinary classified spending.</p>
+                                </section>
+
+                            {% elif slide.kind == "expensive-month" %}
+                                <section class="wrapped-slide wrapped-slide--expensive-month" data-wrapped-slide data-slide-kind="expensive-month" aria-labelledby="wrapped-expensive-month-heading" hidden>
+                                    <p class="wrapped-slide-kicker">THE EXPENSIVE MONTH <span>/</span> {{ slide.currency }}</p>
+                                    <div class="expensive-stage">
+                                        <div class="expensive-heading">
+                                            <span class="wrapped-slide-index" data-wrapped-slide-index></span>
+                                            <p>One month<br>stood out.</p>
+                                            <h2 id="wrapped-expensive-month-heading">{{ slide.label }}</h2>
+                                            <strong><span data-count-up data-count-value="{{ slide.amount }}" data-count-final="{{ slide.amount_display }}" data-count-decimals="2">{{ slide.amount_display }}</span> <small>{{ slide.currency }}</small></strong>
+                                            <span class="expensive-average">Recorded-month average: {{ slide.monthly_average_display }} {{ slide.currency }}</span>
+                                        </div>
+                                        <div class="spending-timeline" role="img" aria-label="Classified spending by month. {{ slide.label }} was highest.">
+                                            {% for month in slide.months %}
+                                                <div class="spending-month{% if month.number == slide.number %} is-peak{% endif %}">
+                                                    <span class="spending-bar" style="--bar-height:{{ month.classified_spending_height }}%;--bar-index:{{ forloop.counter }}"></span>
+                                                    <span>{{ month.label }}</span>
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                    <p class="wrapped-slide-footnote">Only classified outgoing spending is shown. Average uses months with recorded transactions; statement gaps may affect both figures.</p>
+                                </section>
+
+                            {% elif slide.kind == "after-dark" %}
+                                <section class="wrapped-slide wrapped-slide--after-dark" data-wrapped-slide data-slide-kind="after-dark" aria-labelledby="wrapped-after-dark-heading" hidden>
+                                    <p class="wrapped-slide-kicker">AFTER DARK <span>/</span> {{ slide.currency }}</p>
+                                    <div class="night-stage">
+                                        <span class="wrapped-slide-index" data-wrapped-slide-index></span>
+                                        <svg class="night-clock" viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="88"></circle><path d="M110 42v68l44 28"></path><circle cx="110" cy="110" r="5"></circle></svg>
+                                        <div class="night-copy">
+                                            <p>Some money moves<br>happened after hours.</p>
+                                            <h2 id="wrapped-after-dark-heading"><span class="night-count" data-count-up data-count-value="{{ slide.transaction_count }}" data-count-final="{{ slide.transaction_count }}" data-count-decimals="0">{{ slide.transaction_count }}</span><span class="night-count-label"> recorded moves</span></h2>
+                                            <strong><span data-count-up data-count-value="{{ slide.share_percent }}" data-count-final="{{ slide.share_percent }}" data-count-decimals="0">{{ slide.share_percent }}</span>%</strong>
+                                            <p>of {{ slide.timestamped_count }} transactions with a recorded time landed between 10 PM and 5 AM.</p>
+                                            <div class="night-direction">
+                                                <span>{{ slide.recorded_credits_count }} credits</span>
+                                                <span>{{ slide.recorded_debits_count }} debits</span>
+                                            </div>
+                                        </div>
+                                        <div class="night-timeline" aria-hidden="true"><span>10 PM</span><i></i><i></i><i></i><i></i><i></i><span>5 AM</span></div>
+                                    </div>
+                                    <p class="wrapped-slide-footnote">Only statement rows with an explicitly recorded time are included. No assumptions about what you were doing.</p>
+                                </section>
+
+                            {% elif slide.kind == "monthly-rhythm" %}
+                                <section class="wrapped-slide wrapped-slide--rhythm" data-wrapped-slide data-slide-kind="monthly-rhythm" aria-labelledby="wrapped-rhythm-heading" hidden>
+                                    <p class="wrapped-slide-kicker">YOUR FINANCIAL RHYTHM <span>/</span> {{ slide.currency }}</p>
+                                    <div class="rhythm-stage">
+                                        <div class="rhythm-heading">
+                                            <span class="wrapped-slide-index" data-wrapped-slide-index></span>
+                                            <p>Every month<br>had its own story.</p>
+                                            {% if slide.busiest_month %}<h2 id="wrapped-rhythm-heading">{{ slide.busiest_month.label }}<em> was busiest.</em></h2>{% else %}<h2 id="wrapped-rhythm-heading">Your year<br><em>in motion.</em></h2>{% endif %}
+                                            {% if slide.busiest_month %}<span class="rhythm-busiest-count">{{ slide.busiest_month.transaction_count }} recorded moves</span>{% endif %}
+                                        </div>
+                                        <div class="rhythm-chart" role="img" aria-label="Recorded monthly credits and debits.">
+                                            {% for month in slide.months %}
+                                                <div class="rhythm-month">
+                                                    <div class="rhythm-bars">
+                                                        <span class="rhythm-bar rhythm-bar--credit" style="--bar-height:{{ month.credits_height }}%;--bar-index:{{ forloop.counter }}"></span>
+                                                        <span class="rhythm-bar rhythm-bar--debit" style="--bar-height:{{ month.debits_height }}%;--bar-index:{{ forloop.counter }}"></span>
+                                                    </div>
+                                                    <span>{{ month.label }}</span>
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                        <div class="rhythm-legend"><span><i></i>Credits</span><span><i></i>Debits</span><span>Months shown have recorded activity</span></div>
+                                        <table class="visually-hidden">
+                                            <caption>Recorded monthly activity in {{ slide.currency }}</caption>
+                                            <thead><tr><th>Month</th><th>Transactions</th><th>Credits</th><th>Debits</th></tr></thead>
+                                            <tbody>{% for month in slide.months %}<tr><th>{{ month.full_label }}</th><td>{{ month.transaction_count }}</td><td>{{ month.recorded_credits_display }}</td><td>{{ month.recorded_debits_display }}</td></tr>{% endfor %}</tbody>
+                                        </table>
+                                    </div>
+                                    <p class="wrapped-slide-footnote">Monthly totals include every recorded category, including transfers. A missing month may indicate a gap in the statements you shared.</p>
+                                </section>
+
+                            {% elif slide.kind == "plot-twist" %}
+                                <section class="wrapped-slide wrapped-slide--plot-twist" data-wrapped-slide data-slide-kind="plot-twist" aria-labelledby="wrapped-plot-twist-heading" hidden>
+                                    <p class="wrapped-slide-kicker">THE PLOT TWIST <span>/</span> {{ slide.currency }}</p>
+                                    <div class="twist-stage">
+                                        <span class="wrapped-slide-index" data-wrapped-slide-index></span>
+                                        <p>Now that was<br>unexpected.</p>
+                                        <h2 id="wrapped-plot-twist-heading">{{ slide.previous_label }} <em>→</em> {{ slide.current_label }}</h2>
+                                        <div class="twist-comparison">
+                                            <div><span>{{ slide.previous_label }}</span><strong>{{ slide.previous_amount_display }}</strong></div>
+                                            <span class="twist-arrow" aria-hidden="true">→</span>
+                                            <div><span>{{ slide.current_label }}</span><strong>{{ slide.current_amount_display }}</strong></div>
+                                        </div>
+                                        <strong class="twist-difference{% if slide.change_direction == 'up' %} is-up{% else %} is-down{% endif %}">
+                                            {% if slide.change_direction == 'up' %}+{% else %}−{% endif %}<span data-count-up data-count-value="{{ slide.change_amount }}" data-count-final="{{ slide.change_amount_display }}" data-count-decimals="2">{{ slide.change_amount_display }}</span> <small>{{ slide.currency }} · {{ slide.change_percent }}%</small>
+                                        </strong>
+                                    </div>
+                                    <p class="wrapped-slide-footnote">Largest absolute change between consecutive months with classified spending. It shows a difference—not a reason.</p>
+                                </section>
+
+                            {% elif slide.kind == "personality" %}
+                                <section class="wrapped-slide wrapped-slide--personality" data-wrapped-slide data-slide-kind="personality" aria-labelledby="wrapped-personality-heading" hidden>
+                                    <p class="wrapped-slide-kicker">YOUR MONEY PERSONALITY <span>/</span> {{ slide.observations|length }} DATA-LED NOTES</p>
+                                    <div class="personality-stage">
+                                        <span class="wrapped-slide-index" data-wrapped-slide-index></span>
+                                        <p>Your money<br>has a personality.</p>
+                                        <ol class="personality-notes">
+                                            {% for observation in slide.observations %}
+                                                <li>
+                                                    <span class="personality-ordinal">0{{ forloop.counter }}</span>
+                                                    <h2 id="{% if forloop.first %}wrapped-personality-heading{% else %}wrapped-personality-heading-{{ forloop.counter }}{% endif %}">{{ observation.label }}</h2>
+                                                    <p>{{ observation.detail }}</p>
+                                                </li>
+                                            {% endfor %}
+                                        </ol>
+                                    </div>
+                                    <p class="wrapped-slide-footnote">Playful labels reflect recorded transaction patterns only—not a judgment about your character, wealth, or lifestyle.</p>
+                                </section>
+
+                            {% elif slide.kind == "finale" %}
+                                <section class="wrapped-slide wrapped-slide--finale" data-wrapped-slide data-slide-kind="finale" aria-labelledby="wrapped-finale-heading" hidden>
+                                    <p class="wrapped-slide-kicker">THE YEAR, IN YOUR WORDS <span>/</span> {{ slide.year }}</p>
+                                    <div class="finale-stage">
+                                        <div class="finale-heading">
+                                            <span class="wrapped-slide-index" data-wrapped-slide-index></span>
+                                            <p>That was<br><em>your year.</em></p>
+                                            <span class="finale-currency">{{ slide.currency }}</span>
+                                        </div>
+                                        <div class="finale-ledger">
+                                            <p><span>Recorded credits</span><strong><span data-count-up data-count-value="{{ slide.recorded_credits }}" data-count-final="{{ slide.recorded_credits_display }}" data-count-decimals="2">{{ slide.recorded_credits_display }}</span></strong></p>
+                                            <p><span>Recorded debits</span><strong><span data-count-up data-count-value="{{ slide.recorded_debits }}" data-count-final="{{ slide.recorded_debits_display }}" data-count-decimals="2">{{ slide.recorded_debits_display }}</span></strong></p>
+                                            <p><span>Transactions</span><strong><span data-count-up data-count-value="{{ slide.transaction_count }}" data-count-final="{{ slide.transaction_count }}" data-count-decimals="0">{{ slide.transaction_count }}</span></strong></p>
+                                            {% if slide.largest_debit %}<p><span>Biggest debit</span><strong><span data-count-up data-count-value="{{ slide.largest_debit.amount }}" data-count-final="{{ slide.largest_debit.amount_display }}" data-count-decimals="2">{{ slide.largest_debit.amount_display }}</span></strong></p>{% endif %}
+                                            {% if slide.top_category %}<p><span>Top category</span><strong>{{ slide.top_category.name }}</strong></p>{% endif %}
+                                            {% if slide.most_frequent_destination %}<p><span>Most frequent recipient</span><strong>{{ slide.most_frequent_destination.name }}</strong></p>{% endif %}
+                                            {% if slide.period %}<p class="finale-period"><span>Period covered</span><strong>{{ slide.period.0|date:"j M Y" }} — {{ slide.period.1|date:"j M Y" }}</strong></p>{% endif %}
+                                        </div>
+                                        <button class="wrapped-replay-link" type="button" data-wrapped-replay>Replay your story <span aria-hidden="true">↻</span></button>
+                                    </div>
+                                    <span class="finale-glow finale-glow--one" aria-hidden="true"></span><span class="finale-glow finale-glow--two" aria-hidden="true"></span>
+                                </section>
+                            {% endif %}
+                        {% endfor %}
                     </div>
 
                     <div class="wrapped-player-controls">
                         <button class="wrapped-control wrapped-control-secondary" type="button" data-wrapped-previous disabled aria-label="Previous slide">← <span>Back</span></button>
                         <div class="wrapped-audio-controls" aria-label="Story soundtrack controls">
-                            <audio data-wrapped-audio preload="none"></audio>
-                            <button class="wrapped-audio-control" type="button" data-audio-play disabled aria-label="Play soundtrack" aria-pressed="false">♪ <span>Play music</span></button>
-                            <button class="wrapped-audio-control" type="button" data-audio-mute disabled aria-label="Mute soundtrack" aria-pressed="false">Mute</button>
+                            <audio data-wrapped-audio preload="none" src="{% static 'audio/naira-wrapped-original-loop.wav' %}"></audio>
+                            <button class="wrapped-audio-control" type="button" data-audio-play aria-label="Play soundtrack" aria-pressed="false">♪ <span>Play music</span></button>
+                            <button class="wrapped-audio-control" type="button" data-audio-mute aria-label="Mute soundtrack" aria-pressed="false">Mute</button>
                             <label class="wrapped-volume-control">Volume
-                                <input type="range" min="0" max="1" step="0.05" value="0.6" data-audio-volume disabled>
+                                <input type="range" min="0" max="1" step="0.05" value="0.6" data-audio-volume>
                             </label>
                         </div>
                         <button class="wrapped-control wrapped-control-primary" type="button" data-wrapped-next aria-label="Next slide"><span data-wrapped-next-label>Next</span> <span aria-hidden="true">→</span></button>
                     </div>
-                    <p class="wrapped-audio-status" data-wrapped-audio-status role="status" aria-live="polite">The original Afrobeats-inspired soundtrack is not available yet. Your story works without audio.</p>
+                    <p class="wrapped-audio-status" data-wrapped-audio-status role="status" aria-live="polite">Original Naira Wrapped instrumental. Start your story to listen; you can pause or mute at any time.</p>
                 </dialog>
 
-                <p class="wrapped-method-note">Insights use confirmed, non-duplicate transactions from unexpired imports in this browser session. Different currencies are never combined. Transfers are separated only when categorized as Transfers; uncategorized transfers may remain in recorded outflows.</p>
+                <p class="wrapped-method-note">Insights use confirmed, non-duplicate transactions from unexpired imports in this browser session. Currencies are never combined. Recorded credits and debits are not automatically labeled income or spending.</p>
             </section>
         {% endif %}
     {% else %}

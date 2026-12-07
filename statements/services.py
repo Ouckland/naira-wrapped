@@ -79,6 +79,7 @@ def process_statement(statement):
                 statement=statement,
                 source_row=row.source_row,
                 transaction_date=row.transaction_date,
+                has_time=row.has_time,
                 description=row.description,
                 amount=row.amount,
                 direction=row.direction,

@@ -14,6 +14,8 @@ class Transaction(models.Model):
         INCOME = 'income', 'Income'
         TRANSFERS = 'transfers', 'Transfers'
         BETTING = 'betting', 'Betting'
+        REFUNDS = 'refunds', 'Refunds & reversals'
+        SAVINGS = 'savings', 'Savings movements'
         FOOD = 'food', 'Food & groceries'
         TRANSPORT = 'transport', 'Transport'
         BILLS = 'bills', 'Bills & utilities'
@@ -38,6 +40,7 @@ class Transaction(models.Model):
     )
     source_row = models.PositiveIntegerField()
     transaction_date = models.DateTimeField()
+    has_time = models.BooleanField(default=False)
     description = models.CharField(max_length=500)
     amount = models.DecimalField(max_digits=18, decimal_places=2)
     direction = models.CharField(max_length=6, choices=Direction.choices)

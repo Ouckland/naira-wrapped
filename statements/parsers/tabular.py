@@ -166,6 +166,14 @@ def _parse_date(value: Any) -> datetime:
     return result
 
 
+def _has_explicit_time(value: Any) -> bool:
+    if isinstance(value, datetime):
+        return value.time().replace(tzinfo=None) != time.min
+    if isinstance(value, date):
+        return False
+    return bool(re.search(r'\b\d{1,2}:\d{2}(?::\d{2})?\b', str(value or '')))
+
+
 def _row_value(row: tuple[Any, ...], columns: dict[str, int], field: str) -> Any:
     index = columns.get(field)
     return row[index] if index is not None and index < len(row) else None
@@ -198,6 +206,7 @@ def _parse_row(
         raise ValueError('Description exceeds 500 characters.')
 
     transaction_date = _parse_date(date_value)
+    has_time = _has_explicit_time(date_value)
     debit_value = _row_value(row, columns, 'debit')
     credit_value = _row_value(row, columns, 'credit')
     direction: str
@@ -255,6 +264,7 @@ def _parse_row(
     return ParsedTransaction(
         source_row=source_row,
         transaction_date=transaction_date,
+        has_time=has_time,
         description=description,
         amount=amount,
         direction=direction,

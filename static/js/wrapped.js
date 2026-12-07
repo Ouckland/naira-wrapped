@@ -18,6 +18,22 @@ if (player instanceof HTMLDialogElement) {
     const replayButton = player.querySelector('[data-wrapped-replay]');
     const root = document.documentElement;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const hasAudioSource = audio instanceof HTMLAudioElement && Boolean(
+        audio.getAttribute('src')
+        || audio.querySelector('source[src]'),
+    );
+
+    const playSoundtrack = async () => {
+        if (!hasAudioSource || audio.muted) {
+            return;
+        }
+        try {
+            await audio.play();
+        } catch (error) {
+            audioStatus.textContent = 'The soundtrack could not be played. Try the music control or continue without audio.';
+            console.error('Naira Wrapped soundtrack playback failed.', error);
+        }
+    };
 
     if (
         slides.length > 0
@@ -106,6 +122,10 @@ if (player instanceof HTMLDialogElement) {
                 slide.classList.toggle('is-current', isActive);
                 slide.setAttribute('aria-hidden', String(!isActive));
                 slide.inert = !isActive;
+                const index = slide.querySelector('[data-wrapped-slide-index]');
+                if (index instanceof HTMLElement) {
+                    index.textContent = String(slideIndex + 1).padStart(2, '0');
+                }
             });
 
             const slideNumber = activeSlide + 1;
@@ -190,6 +210,7 @@ if (player instanceof HTMLDialogElement) {
                 root.classList.add('wrapped-open');
                 navigateTo(0);
                 nextButton.focus();
+                void playSoundtrack();
             } catch (error) {
                 root.classList.remove('wrapped-open');
                 status.textContent = 'The story could not be opened. Please reload and try again.';
@@ -269,10 +290,6 @@ if (player instanceof HTMLDialogElement) {
         });
         window.addEventListener('resize', scheduleScrollSync);
 
-        const hasAudioSource = Boolean(
-            audio.getAttribute('src')
-            || audio.querySelector('source[src]'),
-        );
         if (hasAudioSource) {
             audio.loop = true;
             audio.volume = Number(audioVolume.value);

@@ -11,6 +11,7 @@ class ParserError(ValueError):
 class ParsedTransaction:
     source_row: int
     transaction_date: datetime
+    has_time: bool
     description: str
     amount: Decimal
     direction: str
